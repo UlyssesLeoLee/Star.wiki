@@ -98,7 +98,7 @@ Reducer 决定合并语义，落点决定物理表 —— 两件事分开定义�
 
 ## 已知缺口
 
-- **PostgreSQL Tier 3 的五张表在仓库中尚不存在**：`db/migrations/` 下 39 个 `.sql` 中零处出现 `checkpoints` / `checkpoint_writes` / `checkpoint_summaries` / `checkpoint_metadata` / `audit_audit_event` 的建表语句。这不是「接线未完成」，而是**表结构本身尚未落地**——本页的 schema 全部来自 ADR-0047 的设计，而非已迁移的数据库
+- **PostgreSQL Tier 3 的五张表在仓库中尚不存在**：`db/migrations/` 下 43 个 `.sql` 中零处出现 `checkpoints` / `checkpoint_writes` / `checkpoint_summaries` / `checkpoint_metadata` / `audit_audit_event` 的建表语句。这不是「接线未完成」，而是**表结构本身尚未落地**——本页的 schema 全部来自 ADR-0047 的设计，而非已迁移的数据库
 - 跨 session 续做的端到端验证尚未完成
 - TMO 节点与五张表的交互设计已完成，但 TMO 整体未实装（见 [Orchestration-LangGraph](Orchestration-LangGraph)）
 - `checkpoint_metadata` 的 SCD2 清理策略（何时关闭 `valid_to`）未定

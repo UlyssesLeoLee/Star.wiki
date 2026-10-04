@@ -1,10 +1,10 @@
 {
   "meta": {
     "repo": "UlyssesLeoLee/Star",
-    "ref": "origin/main",
-    "rev": "ced02a5f",
-    "refCommittedAt": "2026-10-02T12:18:45+09:00",
-    "generatedAt": "2026-10-04T01:21:58.741528+00:00",
+    "ref": "dev",
+    "rev": "c1ce1630",
+    "refCommittedAt": "2026-10-04T18:19:44+09:00",
+    "generatedAt": "2026-10-04T11:37:44.904901+00:00",
     "method": "git ls-tree / grep / show <ref>；不读工作区",
     "provenance": [
       "crates:  git ls-tree -d origin/main -- crates/",
@@ -73,7 +73,7 @@
       "crates/star-vcs",
       "crates/star-dto",
       "crates/star-dispatcher",
-      "crates/star-desktop",
+      "crates/star-desktop/src-tauri",
       "crates/star-treesitter",
       "crates/star-taskgraph",
       "crates/star-credential",
@@ -130,9 +130,9 @@
       "wasm": 3,
       "agent": 2
     },
-    "totalLoc": 244199,
-    "totalRsFiles": 736,
-    "totalTests": 3656,
+    "totalLoc": 250602,
+    "totalRsFiles": 741,
+    "totalTests": 3686,
     "crates": [
       {
         "name": "action-engine",
@@ -158,7 +158,7 @@
         "name": "agent-bridge",
         "namespace": "agent",
         "rsFiles": 6,
-        "loc": 1802,
+        "loc": 1855,
         "tests": 30,
         "deps": [
           "async-trait",
@@ -466,9 +466,9 @@
       {
         "name": "domain-agent",
         "namespace": "domain",
-        "rsFiles": 5,
-        "loc": 9049,
-        "tests": 133,
+        "rsFiles": 6,
+        "loc": 10335,
+        "tests": 142,
         "deps": [
           "async-trait",
           "chrono",
@@ -529,12 +529,14 @@
       {
         "name": "domain-automation",
         "namespace": "domain",
-        "rsFiles": 2,
-        "loc": 2084,
-        "tests": 17,
+        "rsFiles": 3,
+        "loc": 3232,
+        "tests": 26,
         "deps": [
           "async-trait",
           "chrono",
+          "chrono-tz",
+          "cron",
           "serde",
           "serde_json",
           "star-context",
@@ -861,7 +863,7 @@
         "name": "domain-local-runtime",
         "namespace": "domain",
         "rsFiles": 24,
-        "loc": 12385,
+        "loc": 12523,
         "tests": 196,
         "deps": [
           "async-trait",
@@ -1522,9 +1524,9 @@
       {
         "name": "star-api-rest",
         "namespace": "star",
-        "rsFiles": 59,
-        "loc": 24361,
-        "tests": 236,
+        "rsFiles": 60,
+        "loc": 26519,
+        "tests": 245,
         "deps": [
           "anyhow",
           "async-trait",
@@ -1532,6 +1534,7 @@
           "base64",
           "chrono",
           "domain-agent",
+          "domain-automation",
           "domain-batch",
           "domain-cli",
           "domain-comment",
@@ -1688,19 +1691,10 @@
         "name": "star-desktop",
         "namespace": "star",
         "rsFiles": 5,
-        "loc": 787,
-        "tests": 29,
-        "deps": [
-          "canvas-engine",
-          "domain-board",
-          "domain-worktree",
-          "relationship-engine-wasm",
-          "serde",
-          "serde_json",
-          "tauri",
-          "thiserror"
-        ],
-        "binary": "star-desktop",
+        "loc": 906,
+        "tests": 28,
+        "deps": [],
+        "binary": null,
         "wasm": false
       },
       {
@@ -1725,7 +1719,7 @@
         "name": "star-dto",
         "namespace": "star",
         "rsFiles": 3,
-        "loc": 1826,
+        "loc": 1910,
         "tests": 63,
         "deps": [
           "chrono",
@@ -1882,15 +1876,18 @@
       {
         "name": "star-pg-adapter",
         "namespace": "star",
-        "rsFiles": 13,
-        "loc": 3425,
-        "tests": 35,
+        "rsFiles": 15,
+        "loc": 4842,
+        "tests": 39,
         "deps": [
           "anyhow",
           "async-trait",
           "chrono",
+          "domain-automation",
+          "hex",
           "serde",
           "serde_json",
+          "sha2",
           "sqlx",
           "thiserror",
           "tokio",
@@ -2261,11 +2258,11 @@
     ]
   },
   "docs": {
-    "total": 1392,
+    "total": 1416,
     "byDir": [
       {
         "dir": "reports",
-        "count": 239
+        "count": 246
       },
       {
         "dir": "wiki/docswiki/nodes",
@@ -2273,7 +2270,7 @@
       },
       {
         "dir": "briefs",
-        "count": 135
+        "count": 148
       },
       {
         "dir": "data-design/ipa-detail/tables",
@@ -2289,7 +2286,7 @@
       },
       {
         "dir": "design",
-        "count": 40
+        "count": 43
       },
       {
         "dir": "specs",
@@ -2313,7 +2310,7 @@
       },
       {
         "dir": "requirements",
-        "count": 23
+        "count": 24
       },
       {
         "dir": "design/charts",
@@ -2669,12 +2666,12 @@
       }
     ],
     "byType": {
-      "other": 1122,
-      "REPORT": 178,
+      "other": 1135,
+      "REPORT": 185,
       "ADR": 28,
-      "SRS": 22,
-      "BD": 19,
-      "DD": 19,
+      "SRS": 23,
+      "DD": 21,
+      "BD": 20,
       "HANDOFF": 4
     },
     "files": [
@@ -3851,7 +3848,7 @@
         "path": "docs/architecture/2026-09-30-upgrade/tauri-p10-sentry-release-guide.md",
         "dir": "architecture/2026-09-30-upgrade",
         "type": "other",
-        "bytes": 5843,
+        "bytes": 5853,
         "name": "tauri-p10-sentry-release-guide.md"
       },
       {
@@ -3935,7 +3932,7 @@
         "path": "docs/automation-design.md",
         "dir": "(root)",
         "type": "other",
-        "bytes": 317844,
+        "bytes": 329813,
         "name": "automation-design.md"
       },
       {
@@ -3949,7 +3946,7 @@
         "path": "docs/basic-design.md",
         "dir": "(root)",
         "type": "other",
-        "bytes": 352821,
+        "bytes": 373299,
         "name": "basic-design.md"
       },
       {
@@ -4037,6 +4034,27 @@
         "name": "5-level-full-impl.md"
       },
       {
+        "path": "docs/briefs/DEV-CONVERGE-CODE.md",
+        "dir": "briefs",
+        "type": "other",
+        "bytes": 1378,
+        "name": "DEV-CONVERGE-CODE.md"
+      },
+      {
+        "path": "docs/briefs/DEV-CONVERGE-DOCS.md",
+        "dir": "briefs",
+        "type": "other",
+        "bytes": 1444,
+        "name": "DEV-CONVERGE-DOCS.md"
+      },
+      {
+        "path": "docs/briefs/DEV-CONVERGE-SCHEDULE.md",
+        "dir": "briefs",
+        "type": "other",
+        "bytes": 1948,
+        "name": "DEV-CONVERGE-SCHEDULE.md"
+      },
+      {
         "path": "docs/briefs/ERUN-P1-API-REVIEW.md",
         "dir": "briefs",
         "type": "other",
@@ -4077,6 +4095,55 @@
         "type": "other",
         "bytes": 4600,
         "name": "ERUN-P1-SCHEMA-WRITE.md"
+      },
+      {
+        "path": "docs/briefs/ERUN-P2-CLI-REVIEW.md",
+        "dir": "briefs",
+        "type": "other",
+        "bytes": 1427,
+        "name": "ERUN-P2-CLI-REVIEW.md"
+      },
+      {
+        "path": "docs/briefs/ERUN-P2-CLI-RUN-CONTINUE.md",
+        "dir": "briefs",
+        "type": "other",
+        "bytes": 4266,
+        "name": "ERUN-P2-CLI-RUN-CONTINUE.md"
+      },
+      {
+        "path": "docs/briefs/ERUN-P2-CLI-RUN-LINK.md",
+        "dir": "briefs",
+        "type": "other",
+        "bytes": 3092,
+        "name": "ERUN-P2-CLI-RUN-LINK.md"
+      },
+      {
+        "path": "docs/briefs/ERUN-P2-HOOK-CONTINUE.md",
+        "dir": "briefs",
+        "type": "other",
+        "bytes": 4263,
+        "name": "ERUN-P2-HOOK-CONTINUE.md"
+      },
+      {
+        "path": "docs/briefs/ERUN-P2-HOOK-DEEP-LINK.md",
+        "dir": "briefs",
+        "type": "other",
+        "bytes": 2714,
+        "name": "ERUN-P2-HOOK-DEEP-LINK.md"
+      },
+      {
+        "path": "docs/briefs/ERUN-P3-RUN-APPS-SCOUT.md",
+        "dir": "briefs",
+        "type": "other",
+        "bytes": 1328,
+        "name": "ERUN-P3-RUN-APPS-SCOUT.md"
+      },
+      {
+        "path": "docs/briefs/ERUN-P3-RUST-RUNTIME-SCOUT.md",
+        "dir": "briefs",
+        "type": "other",
+        "bytes": 1736,
+        "name": "ERUN-P3-RUST-RUNTIME-SCOUT.md"
       },
       {
         "path": "docs/briefs/OPT-A1-code-todo-scan.md",
@@ -4723,6 +4790,27 @@
         "name": "p3-g-w1.md"
       },
       {
+        "path": "docs/briefs/phase9f2-schedule-occurrence-audit.md",
+        "dir": "briefs",
+        "type": "other",
+        "bytes": 2816,
+        "name": "phase9f2-schedule-occurrence-audit.md"
+      },
+      {
+        "path": "docs/briefs/phase9f2-schedule-occurrence-audit.output.md",
+        "dir": "briefs",
+        "type": "other",
+        "bytes": 100,
+        "name": "phase9f2-schedule-occurrence-audit.output.md"
+      },
+      {
+        "path": "docs/briefs/phase9f4a-route-validation-review.md",
+        "dir": "briefs",
+        "type": "other",
+        "bytes": 1834,
+        "name": "phase9f4a-route-validation-review.md"
+      },
+      {
         "path": "docs/briefs/pr-23-cross-review.md",
         "dir": "briefs",
         "type": "other",
@@ -5055,7 +5143,7 @@
         "path": "docs/data-design.md",
         "dir": "(root)",
         "type": "other",
-        "bytes": 260889,
+        "bytes": 267703,
         "name": "data-design.md"
       },
       {
@@ -5927,6 +6015,13 @@
         "name": "BD-AGENT-VIEW-001.md"
       },
       {
+        "path": "docs/design/BD-AUTOMATION-SCHEDULE-API-001.md",
+        "dir": "design",
+        "type": "BD",
+        "bytes": 4312,
+        "name": "BD-AUTOMATION-SCHEDULE-API-001.md"
+      },
+      {
         "path": "docs/design/BD-CANVAS-001.md",
         "dir": "design",
         "type": "BD",
@@ -5965,7 +6060,7 @@
         "path": "docs/design/BD-MULTICA-TASK-001.md",
         "dir": "design",
         "type": "BD",
-        "bytes": 14575,
+        "bytes": 19418,
         "name": "BD-MULTICA-TASK-001.md"
       },
       {
@@ -6042,7 +6137,7 @@
         "path": "docs/design/BD-WORKTREE-CANVAS-001.md",
         "dir": "design",
         "type": "BD",
-        "bytes": 86964,
+        "bytes": 87275,
         "name": "BD-WORKTREE-CANVAS-001.md"
       },
       {
@@ -6051,6 +6146,13 @@
         "type": "DD",
         "bytes": 94745,
         "name": "DD-AGENT-RELATIONSHIP-001.md"
+      },
+      {
+        "path": "docs/design/DD-AUTOMATION-SCHEDULE-API-001.md",
+        "dir": "design",
+        "type": "DD",
+        "bytes": 6336,
+        "name": "DD-AUTOMATION-SCHEDULE-API-001.md"
       },
       {
         "path": "docs/design/DD-CANVAS-001.md",
@@ -6079,6 +6181,13 @@
         "type": "DD",
         "bytes": 171061,
         "name": "DD-CANVAS-WORKFLOW-001.md"
+      },
+      {
+        "path": "docs/design/DD-LOCAL-INFRASTRUCTURE-001.md",
+        "dir": "design",
+        "type": "DD",
+        "bytes": 21677,
+        "name": "DD-LOCAL-INFRASTRUCTURE-001.md"
       },
       {
         "path": "docs/design/DD-MULTICA-AUTOPILOT-001.md",
@@ -6112,7 +6221,7 @@
         "path": "docs/design/DD-MULTICA-TASK-001.md",
         "dir": "design",
         "type": "DD",
-        "bytes": 110731,
+        "bytes": 132560,
         "name": "DD-MULTICA-TASK-001.md"
       },
       {
@@ -6147,14 +6256,14 @@
         "path": "docs/design/DD-WORKTREE-CANVAS-001.md",
         "dir": "design",
         "type": "DD",
-        "bytes": 123731,
+        "bytes": 124063,
         "name": "DD-WORKTREE-CANVAS-001.md"
       },
       {
         "path": "docs/design/DD-WORKTREE-GROUP-001.md",
         "dir": "design",
         "type": "DD",
-        "bytes": 167713,
+        "bytes": 183294,
         "name": "DD-WORKTREE-GROUP-001.md"
       },
       {
@@ -6168,7 +6277,7 @@
         "path": "docs/design/DUKOU-ARCHITECTURE-DIRECTION-001.md",
         "dir": "design",
         "type": "other",
-        "bytes": 11674,
+        "bytes": 14543,
         "name": "DUKOU-ARCHITECTURE-DIRECTION-001.md"
       },
       {
@@ -6637,7 +6746,7 @@
         "path": "docs/implementation-plans/WORKTREE-GROUP-IMPL-PLAN-001.md",
         "dir": "implementation-plans",
         "type": "other",
-        "bytes": 242628,
+        "bytes": 281086,
         "name": "WORKTREE-GROUP-IMPL-PLAN-001.md"
       },
       {
@@ -7488,6 +7597,27 @@
         "name": "P3-E-F-SELECTION-RESULT.md"
       },
       {
+        "path": "docs/reports/PHASE-9F2-SCHEDULE-OCCURRENCE-REPORT.md",
+        "dir": "reports",
+        "type": "REPORT",
+        "bytes": 9759,
+        "name": "PHASE-9F2-SCHEDULE-OCCURRENCE-REPORT.md"
+      },
+      {
+        "path": "docs/reports/PHASE-9F3-SCHEDULE-REPORT.md",
+        "dir": "reports",
+        "type": "REPORT",
+        "bytes": 15973,
+        "name": "PHASE-9F3-SCHEDULE-REPORT.md"
+      },
+      {
+        "path": "docs/reports/PHASE-9F4A-SCHEDULE-RULE-API-REPORT.md",
+        "dir": "reports",
+        "type": "REPORT",
+        "bytes": 9216,
+        "name": "PHASE-9F4A-SCHEDULE-RULE-API-REPORT.md"
+      },
+      {
         "path": "docs/reports/PHASE-AGENT-GAME-IMPL-REPORT.md",
         "dir": "reports",
         "type": "REPORT",
@@ -7649,6 +7779,13 @@
         "name": "PHASE-DD-FIX-REPORT.md"
       },
       {
+        "path": "docs/reports/PHASE-DEV-CONVERGE-20261004-REPORT.md",
+        "dir": "reports",
+        "type": "REPORT",
+        "bytes": 7762,
+        "name": "PHASE-DEV-CONVERGE-20261004-REPORT.md"
+      },
+      {
         "path": "docs/reports/PHASE-DOC-WARNINGS-FIX-REPORT.md",
         "dir": "reports",
         "type": "REPORT",
@@ -7670,11 +7807,32 @@
         "name": "PHASE-E.2-MOCK-MSW-FIXTURES-REPORT.md"
       },
       {
+        "path": "docs/reports/PHASE-ENGINEERING-LOOP-CORE-REPORT.md",
+        "dir": "reports",
+        "type": "REPORT",
+        "bytes": 6662,
+        "name": "PHASE-ENGINEERING-LOOP-CORE-REPORT.md"
+      },
+      {
         "path": "docs/reports/PHASE-ERUN-DIRECTORY-P1-REPORT.md",
         "dir": "reports",
         "type": "REPORT",
         "bytes": 6660,
         "name": "PHASE-ERUN-DIRECTORY-P1-REPORT.md"
+      },
+      {
+        "path": "docs/reports/PHASE-ERUN-DIRECTORY-P2-REPORT.md",
+        "dir": "reports",
+        "type": "REPORT",
+        "bytes": 10929,
+        "name": "PHASE-ERUN-DIRECTORY-P2-REPORT.md"
+      },
+      {
+        "path": "docs/reports/PHASE-ERUN-P3-RUN-APPS-REPORT.md",
+        "dir": "reports",
+        "type": "REPORT",
+        "bytes": 10607,
+        "name": "PHASE-ERUN-P3-RUN-APPS-REPORT.md"
       },
       {
         "path": "docs/reports/PHASE-EXCLUSION-IDEMPOTENCY-IMPL-REPORT.md",
@@ -8898,7 +9056,7 @@
         "path": "docs/requirements.md",
         "dir": "(root)",
         "type": "other",
-        "bytes": 279706,
+        "bytes": 298587,
         "name": "requirements.md"
       },
       {
@@ -8914,6 +9072,13 @@
         "type": "SRS",
         "bytes": 39072,
         "name": "SRS-AGENT-VIEW-001.md"
+      },
+      {
+        "path": "docs/requirements/SRS-AUTOMATION-SCHEDULE-API-001.md",
+        "dir": "requirements",
+        "type": "SRS",
+        "bytes": 5574,
+        "name": "SRS-AUTOMATION-SCHEDULE-API-001.md"
       },
       {
         "path": "docs/requirements/SRS-CANVAS-001.md",
@@ -8982,7 +9147,7 @@
         "path": "docs/requirements/SRS-MULTICA-TASK-001.md",
         "dir": "requirements",
         "type": "SRS",
-        "bytes": 20073,
+        "bytes": 26909,
         "name": "SRS-MULTICA-TASK-001.md"
       },
       {
@@ -13272,7 +13437,7 @@
     ]
   },
   "migrations": {
-    "count": 39,
+    "count": 43,
     "files": [
       {
         "file": "2026-09-08-ops-cluster.sql",
@@ -13427,6 +13592,22 @@
         "bytes": 717
       },
       {
+        "file": "2026-10-02-automation-schedule-occurrence.sql",
+        "bytes": 24100
+      },
+      {
+        "file": "2026-10-02-task-run-engineering-run-binding.sql",
+        "bytes": 11118
+      },
+      {
+        "file": "2026-10-02-task-run-owner.sql",
+        "bytes": 16549
+      },
+      {
+        "file": "2026-10-03-automation-schedule-rule-api.sql",
+        "bytes": 7412
+      },
+      {
         "file": "2026-10-05-cursor-chat-sessions.sql",
         "bytes": 10511
       }
@@ -13495,7 +13676,7 @@
     ]
   },
   "api": {
-    "count": 15,
+    "count": 16,
     "modules": [
       "canvas",
       "cli_sessions",
@@ -13506,6 +13687,7 @@
       "execution_resources",
       "group_apps",
       "hook_policies",
+      "schedule_rules",
       "scoped_chat",
       "scoped_chat_store",
       "task_runs",
@@ -13513,17 +13695,21 @@
       "worktree_lifecycle",
       "worktrees"
     ],
-    "routeCount": 64,
+    "routeCount": 68,
     "routes": [
       "/api/v1",
       "/api/v1/branches/{branch_id}/engineering-runs",
       "/api/v1/code/search?q=authenticate",
       "/api/v1/engineering-runs/{engineering_run_id}/context",
       "/api/v1/engineering-runs/{engineering_run_id}/worktrees",
+      "/api/v1/engineering-runs/{run_id}/work-items",
       "/api/v1/health",
       "/api/v1/merge-requests",
       "/api/v1/projects",
+      "/api/v1/projects/00000000-0000-0000-0000-000000000001/engineering-runs/00000000-0000-0000-0000-000000000002/automation/schedule-rules",
       "/api/v1/projects/{project_id}/branches",
+      "/api/v1/projects/{project_id}/engineering-runs/{run_id}/automation/schedule-rules",
+      "/api/v1/projects/{project_id}/engineering-runs/{run_id}/automation/schedule-rules/{rule_id}",
       "/api/v1/projects/{project_id}/execution-profiles/{profile_id}/lifecycle",
       "/api/v1/projects/{project_id}/hook-events",
       "/api/v1/projects/{project_id}/hook-events/summary",
@@ -13601,7 +13787,7 @@
     "note": "只计 enum 变体，形如 Name(module::Type)；排除 Ok/Err 等表达式"
   },
   "ci": {
-    "count": 11,
+    "count": 10,
     "workflows": [
       {
         "name": "ci.yml",
@@ -13617,16 +13803,6 @@
         ],
         "node": "22",
         "advisoryCount": 5
-      },
-      {
-        "name": "codeql.yml",
-        "jobs": [
-          "push",
-          "schedule",
-          "analyze"
-        ],
-        "node": null,
-        "advisoryCount": 0
       },
       {
         "name": "coverage.yml",
@@ -13722,10 +13898,10 @@
     ]
   },
   "lang": {
-    "rs": 736,
-    "tsTsx": 496,
-    "sql": 39,
-    "py": 310,
+    "rs": 741,
+    "tsTsx": 499,
+    "sql": 43,
+    "py": 314,
     "mdRepo": 0
   }
 }

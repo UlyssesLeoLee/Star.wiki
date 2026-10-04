@@ -3,7 +3,7 @@
 > **EN** — Star keeps 28 ADR files under 27 numbers. Two files use number 0034.
 > Numbers 0042 and 0048 do not exist.
 > ADR files sit in 14 view directories under docs/architecture.
-> The internal MOC lists 27 files and 5 views. Both counts are out of date.
+> The internal MOC listed only 5 views; that index was repaired on 2026-10-04 to cover all 14 plus 2 new measured views.
 >
 > **中文** — Star 用编号 ADR 记录架构决策，路径 `docs/**/adr-*.md`，现有 28 篇，编号 0021–0049，中间有两处缺口：编号 0034 被两篇占用（`adr-0034-jira-ification` 与 `adr-0034-phase-e-architecture`），0042 缺号。下表是目录而非摘要，状态与理由以 ADR 原文为准。
 
@@ -11,7 +11,7 @@
 
 ## 1. 架构 view 目录
 
-ADR 分布在 `docs/architecture/` 下的**15 个** view 目录中（实测；仓库内部的 pgwiki MOC 只列了 5 个，已滞后）：
+ADR 分布在 `docs/architecture/` 下的 **14 个** view 目录中。索引滞后问题已于 2026-10-04 修复：pgwiki MOC 当时只列 5 个 view，现已补到 **16 个**（14 个既有目录 + 2 个本轮新增的实测 view）。
 
 | view | 说明 |
 |---|---|
@@ -27,7 +27,7 @@ ADR 分布在 `docs/architecture/` 下的**15 个** view 目录中（实测；�
 | `2026-09-22-mock-switches` | mock 开关 |
 | `2026-09-28-upgrade` / `2026-09-29-upgrade` / `2026-09-30-upgrade` / `2026-10-01-upgrade` | 近期四次迭代升级 |
 
-ADR 密度最高的三个 view 是 `2026-08-26-upgrade`、`2026-09-03-agent-runtime` 与 `2026-09-03-langgraph`。
+ADR 密度最高的三个 view 是 `2026-08-26-upgrade`、`2026-09-03-agent-runtime` 与 `2026-09-03-langgraph`。 实测于 `dev@c1ce1630`：ADR 实际为 27 份 pgwiki 镜像卡（另 1 份在 `docs/briefs/`），编号重号 0034 两个，缺号 42/48。
 
 ## 2. ADR 目录
 

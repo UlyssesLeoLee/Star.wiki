@@ -11,7 +11,7 @@
 ## 1. 审计方法
 
 ```bash
-git -C D:/Star ls-tree -r --name-only origin/main -- docs \
+git -C D:/Star ls-tree -r --name-only dev -- docs \
   | grep -E '/adr-[0-9]+-.*\.md$'
 ```
 
@@ -21,7 +21,7 @@ git -C D:/Star ls-tree -r --name-only origin/main -- docs \
 
 | 项 | 值 |
 |---|---|
-| ADR 文件数 | **28** |
+| ADR 文件数 | **27** |
 | 唯一编号数 | **27** |
 | 编号区间 | 0021 – 0049 |
 | 重复编号 | **1 组**：`0034` |

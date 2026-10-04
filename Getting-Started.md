@@ -16,7 +16,7 @@
 | Rust | **1.98.1**（`rust-toolchain.toml` 锁定） | 锁死原因：Rust 1.98.0 存在 vtable miscompilation UB（issue #161441），1.98.1 修复 |
 | rustfmt + clippy | 随工具链安装 | `profile = "minimal"` + `components = ["rustfmt", "clippy"]` |
 | Node.js | **22 LTS** | 20 已 EOL，CI 已升到 22 |
-| 包管理器 | pnpm | 前端 496 个 `.ts/.tsx` 源文件 |
+| 包管理器 | pnpm | 前端 499 个 `.ts/.tsx` 源文件 |
 | PostgreSQL | 可选 | 仅 Tier 3 Checkpoint 需要 |
 | k3s / Docker / WSL | 可选 | 仅本地集群部署需要 |
 
@@ -71,7 +71,7 @@ flowchart LR
         CR["crates/ · 105<br/>domain-* 40 · star-* 31"]
     end
     subgraph FE["前端 · TypeScript"]
-        NXT["frontend/ · Next.js 14<br/>496 ts/tsx · 57 路由"]
+        NXT["frontend/ · Next.js 14<br/>499 ts/tsx · 57 路由"]
         BFF2["bff/"]
     end
     subgraph DATA["数据"]
@@ -82,7 +82,7 @@ flowchart LR
         SCR["scripts/ · 310 py"]
     end
     subgraph DOC["文档"]
-        DOCS["docs/ · 1392 md"]
+        DOCS["docs/ · 1416 md"]
     end
     NXT -->|HTTP| CR
     BFF2 --> CR
@@ -99,13 +99,13 @@ Star/
 │   ├── arg*           Agent Runtime Graph 相关
 │   ├── api/ application/ infrastructure/   接口层与基础设施
 │   └── *-wasm         query / layout / relationship 引擎的 WASM 版本
-├── frontend/          Next.js 14 App Router（496 个 ts/tsx）
+├── frontend/          Next.js 14 App Router（499 个 ts/tsx）
 ├── bff/               Backend for Frontend
 ├── db/migrations/     39 个 PostgreSQL 迁移 .sql
 ├── deploy/            kustomize (k3s-local，14 resource) + Helm chart
 ├── scripts/           自动化脚本（automation/ 下 119 个 Python 文件）
 ├── tests/             集成与 e2e
-└── docs/              1392 篇设计文档
+└── docs/              1416 篇设计文档
 ```
 
 ## 5. 常用命令速查

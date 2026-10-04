@@ -1,20 +1,20 @@
 # Crate Browser
 
-> **EN** — The workspace has 105 crates and 244,199 lines of Rust. Every number comes from git ls-tree and git grep on origin/main.
+> **EN** — The workspace has 105 crates and 250,602 lines of Rust. Every number comes from git ls-tree and git grep on dev@c1ce1630.
 > Every crate has at least one test.
 > Group the tables by size or by test count. The diagrams show the namespace layout.
 >
-> **中文** — workspace 有 105 个 crate、244,199 行 Rust。本页所有数字来自 `origin/main` 的 `git ls-tree` 与 `git grep`。每个 crate 至少有一个测试。表格可按规模或测试数排序。
+> **中文** — workspace 有 105 个 crate、250,602 行 Rust。本页所有数字来自 `dev` 的 `git ls-tree` 与 `git grep`。每个 crate 至少有一个测试。表格可按规模或测试数排序。
 
 ---
 
 ## 1. 取证方式
 
 ```bash
-git -C D:/Star rev-parse --short origin/main      # ced02a5f
-git -C D:/Star ls-tree -d --name-only origin/main -- crates/
-git -C D:/Star grep -c -E -e '' origin/main -- crates
-git -C D:/Star grep -c -E -e '#\[(tokio::)?test' origin/main -- crates
+git -C D:/Star rev-parse --short dev      # c1ce1630
+git -C D:/Star ls-tree -d --name-only dev -- crates/
+git -C D:/Star grep -c -E -e '' dev -- crates
+git -C D:/Star grep -c -E -e '#\[(tokio::)?test' dev -- crates
 ```
 
 不读工作区。数字不受本地分支或未提交改动影响。
@@ -25,9 +25,9 @@ git -C D:/Star grep -c -E -e '#\[(tokio::)?test' origin/main -- crates
 |---|---|
 | crate 目录 | **105** |
 | workspace member | **97** |
-| Rust 文件 | **736** |
-| Rust 行数 | **244,199** |
-| 测试属性（`#[test]` + `#[tokio::test]`） | **3,656** |
+| Rust 文件 | **741** |
+| Rust 行数 | **250,602** |
+| 测试属性（`#[test]` + `#[tokio::test]`） | **3,686** |
 | 零测试 crate | **0** |
 
 ## 3. 命名空间分布
@@ -136,7 +136,7 @@ flowchart LR
 
 ```mermaid
 flowchart TB
-    UI["frontend/src<br/>496 ts/tsx"]
+    UI["frontend/src<br/>499 ts/tsx"]
     API["api · star-api-rest<br/>24,361 + 7,343 行"]
     ARG["arg*<br/>Agent Runtime Graph"]
     STAR["star-*<br/>服务能力 31 个"]
@@ -157,7 +157,7 @@ flowchart TB
 105 行表格不印在 wiki 上。用脚本取：
 
 ```bash
-python D:/Star-wiki/tools/extract.py --repo D:/Star --ref origin/main --out atlas.json
+python <wiki>/tools/extract.py --repo <repo> --ref dev --out data/atlas.json
 python D:/Star-wiki/tools/summary.py atlas.json
 ```
 

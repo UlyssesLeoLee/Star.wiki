@@ -42,7 +42,7 @@ flowchart TB
 | 表卡数 | `git ls-tree` 于 `_table/` | **93** |
 | schema 分组 | 同上 | **26** |
 | migration 数 | `git ls-tree` 于 `db/migrations/` | **39** |
-| checkpoint 建表 | `git grep -i checkpoint origin/main -- db/migrations/` | **0 命中** |
+| checkpoint 建表 | `git grep -i checkpoint dev -- db/migrations/` | **0 命中** |
 
 `checkpoints`、`checkpoint_writes`、`checkpoint_summaries`、`checkpoint_metadata`、`audit_audit_event` 五张表**在 migration 中不存在**。设计见 ADR-0047。这不是「接线未完成」，是表结构没进过仓库。
 
@@ -153,7 +153,7 @@ flowchart LR
 
 </details>
 
-## 5. 39 个 migration 按主题
+## 5. 43 个 migration 按主题
 
 ```mermaid
 flowchart TB
@@ -201,14 +201,14 @@ flowchart TB
 93 行表格不印在 wiki 上。取法：
 
 ```bash
-git -C D:/Star ls-tree -r --name-only origin/main -- docs/wiki/pgwiki/20-database/_table
+git -C D:/Star ls-tree -r --name-only dev -- docs/wiki/pgwiki/20-database/_table
 ```
 
 单张表的分类与字段：
 
 ```bash
 # 例：读一张表卡
-git -C D:/Star show origin/main:docs/wiki/pgwiki/20-database/_table/tbl-worktree-worktree.md
+git -C D:/Star show dev:docs/wiki/pgwiki/20-database/_table/tbl-worktree-worktree.md
 ```
 
 ## 已知缺口

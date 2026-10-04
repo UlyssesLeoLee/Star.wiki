@@ -1,10 +1,10 @@
 # Docs Index
 
-> **EN** — The repository holds 1,392 markdown files under docs.
+> **EN** — The repository holds 1,416 markdown files under docs.
 > The IPA V-model documents are a small group inside a large corpus.
 > This page shows the corpus structure and the entry points.
 >
-> **中文** — 仓库 `docs/` 下有 1,392 篇 markdown。IPA V 模型文档只是其中的一个小群体。本页给出语料结构与入口。
+> **中文** — 仓库 `docs/` 下有 1,416 篇 markdown。IPA V 模型文档只是其中的一个小群体。本页给出语料结构与入口。
 
 ---
 
@@ -12,48 +12,50 @@
 
 | 类型 | 数量 |
 |---|---:|
-| 全部 `.md` | **1,392** |
-| REPORT（实施/复盘报告） | 178 |
+| 全部 `.md` | **1,416** |
+| REPORT（实施/复盘报告） | 185 |
 | ADR | 28 |
-| SRS（要件定義書） | 22 |
-| BD（基本設計書） | 19 |
-| DD（詳細設計書） | 19 |
+| SRS（要件定義書） | 23 |
+| BD（基本設計書） | 20 |
+| DD（詳細設計書） | 21 |
 | HANDOFF | 4 |
-| 其他 | 1,122 |
+| 其他 | 1,135 |
 
-DD 计数说明：19 是全 `docs/` 范围内的 `DD-*` 文件数；`docs/design/` 下为 17 个，其余 2 个在 `docs/architecture/` 等子目录。
+DD 计数说明：21 是全 `docs/` 范围内 `^DD-` 精确匹配的 `DD-*` 文件数（`docs/design/` 下 18 个，`docs/detailed-design/` 下 3 个）。另有 3 份小写 `dd-*` 位于 `docs/briefs/`，属 brief 而非正式 DD，未计入。
+
+ADR 计数说明：28 是全 `docs/` 范围内 `adr-*.md` 的文件数 —— 其中 27 份是 `wiki/pgwiki/30-architecture/adr/` 下的镜像卡，另 1 份位于 `docs/briefs/`。编号 0034 重号 2 个，缺号 42/48，详见 [ADR-Audit](ADR-Audit)。
 
 ## 2. 语料结构
 
 ```mermaid
 flowchart TB
-    D["docs/ · 1392 md"]
-    D --> R["reports/ · 239"]
+    D["docs/ · 1416 md"]
+    D --> R["reports/ · 248"]
     D --> N["wiki/docswiki/nodes/ · 179"]
-    D --> B["briefs/ · 135"]
+    D --> B["briefs/ · 165"]
+    D --> DE["design/ · 65"]
     D --> I["data-design/ipa-detail/tables/ · 96"]
     D --> T["wiki/pgwiki/20-database/_table/ · 93"]
-    D --> C["wiki/pgwiki/10-workspace/_crates/ / 52"]
-    D --> DS["design/ · 40"]
+    D --> C["wiki/pgwiki/10-workspace/_crates/ · 52"]
     D --> S["specs/ · 38"]
-    D --> A["architecture/ · 多 view"]
-    D --> RE["requirements/ · 23"]
+    D --> RE["requirements/ · 24"]
     D --> P["plans/ · 20"]
     D --> RFC["rfcs/ · 15"]
     D --> PO["poc/ · 15"]
+    D --> A["architecture/ · 14 view"]
 ```
 
 | 目录 | 数量 | 性质 |
 |---|---:|---|
-| `reports/` | 239 | 实施报告、复盘报告，过程产物 |
+| `reports/` | 248 | 实施报告、复盘报告，过程产物 |
 | `wiki/docswiki/nodes/` | 179 | 设计拓扑节点笔记 |
-| `briefs/` | 135 | 任务卡与 brief |
+| `briefs/` | 165 | 任务卡与 brief |
 | `data-design/ipa-detail/tables/` | 96 | IPA 数据设计表 |
 | `wiki/pgwiki/20-database/_table/` | 93 | 数据库表卡 |
+| `design/` | 65 | BD / DD / charts |
 | `wiki/pgwiki/10-workspace/_crates/` | 52 | crate 索引卡 |
-| `design/` | 40 | BD / DD / charts |
 | `specs/` | 38 | 单域 spec |
-| `requirements/` | 23 | SRS |
+| `requirements/` | 24 | SRS |
 | `plans/` | 20 | 计划 |
 | `rfcs/` | 15 | RFC |
 | `poc/` | 15 | 概念验证 |
@@ -63,11 +65,13 @@ flowchart TB
 | `wiki/pgwiki/20-database/_schema/` | 26 | schema 卡 |
 | `docs/` 根 | 27 | 入口与索引 |
 
+> 目录计数于 2026-10-04 对 `dev@c1ce1630` 工作区实测。`reports/` +9、`briefs/` +30、`design/` +25 是本轮相对旧基线的主要增长。
+
 ## 3. IPA V 模型
 
 ```mermaid
 flowchart LR
-    S["SRS 22<br/>要件定義書"] --> B["BD 19<br/>基本設計書"] --> D["DD 19<br/>詳細設計書"] --> A["ADR 28<br/>架构决策"] --> I["REPORT 178<br/>实施报告"]
+    S["SRS 23<br/>要件定義書"] --> B["BD 20<br/>基本設計書"] --> D["DD 21<br/>詳細設計書"] --> A["ADR 28<br/>架构决策"] --> I["REPORT 185<br/>实施报告"]
     S -.->|签字栏追溯| B
     B -.->|签字栏追溯| D
 ```
@@ -112,17 +116,19 @@ flowchart LR
 ## 6. 完整清单如何取
 
 ```bash
-git -C D:/Star ls-tree -r --name-only origin/main -- docs | grep '\.md$'
-python D:/Star-wiki/tools/extract.py --repo D:/Star --ref origin/main --out atlas.json
+git -C D:/Star ls-tree -r --name-only dev -- docs | grep '\.md$'
+python <wiki>/tools/extract.py --repo <repo> --ref dev --out data/atlas.json
 python D:/Star-wiki/tools/summary.py atlas.json
 ```
 
 ## 已知缺口
 
-- 1,122 篇「其他」未细分，命名规则不统一
+- 1,135 篇「其他」未细分，命名规则不统一
+- 上表 12 个主要目录合计 1,010 篇，剩余 406 篇散在其余 20+ 子目录，未逐个列举
 - docswiki 的 MOC 列出 152 份节点笔记，`ls-tree` 实际为 179 个文件，两者口径不同（笔记数 vs 文件数）
-- 多套自动生成索引（pgwiki MOC、表卡、crate 卡）生成后未重跑，存在滞后
-- 报告类文档 178 篇占语料 12.8%，查阅时噪声较大，缺少状态标记
+- 多套自动生成索引（pgwiki MOC、表卡、crate 卡）生成后未重跑，存在滞后 —— 本轮已修正 `30-architecture/MOC.md`（5 view → 16 view）
+- 报告类文档 185 篇占语料 13.1%，查阅时噪声较大，缺少状态标记
+- `docs/briefs/` 已膨胀到 165 篇且命名不统一（`dd-` 小写与正式 DD 混放），是分类歧义的主要来源
 
 ---
 
