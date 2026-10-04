@@ -1,8 +1,10 @@
 # Persistence and Checkpoint
 
-> **EN** — Agent and workflow state is checkpointed through a three-tier store: in-memory (fastest, session-scoped), SQLite (default, cross-process) and PostgreSQL (production). The PostgreSQL tier is five tables that follow the project's mandatory **Work / Transaction / Master** classification — 100% table coverage, no mixed classification, no exceptions. Every database design in Star must classify each table this way.
+> **EN** — Agent state uses a three-tier checkpoint: memory, SQLite, then PostgreSQL.
+> The PostgreSQL tier has five tables. Each table follows the mandatory Work, Transaction, or Master class.
+> All three tiers remain design. The five tables do not exist in db/migrations.
 >
-> **中文** — Agent 与工作流状态通过三层 store 做 checkpoint：内存（最快，session 内）、SQLite（默认，跨进程）、PostgreSQL（生产）。PostgreSQL 层是 5 张表，遵循项目强制的 **Work / Transaction / Master** 三类分类 —— 100% 表覆盖，禁止混合分类。Star 的每一份数据库设计都必须逐表分类。
+> **中文** — Agent 与工作流状态通过三层 store 做 checkpoint：内存（最快，session 内）、SQLite（默认，跨进程）、PostgreSQL（生产）。PostgreSQL 层是 5 张表，遵循项目强制的 **Work / Transaction / Master** 三类分类 —— 100% 表覆盖，禁止混合分类。Star 的每一份数据库设计都必须逐表分类。**诚实状态：三层全是设计态，那 5 张 PostgreSQL 表目前还不存在于 `db/migrations/`。**
 
 ---
 
@@ -96,10 +98,11 @@ Reducer 决定合并语义，落点决定物理表 —— 两件事分开定义�
 
 ## 已知缺口
 
-- Tier 3（PostgreSQL）的实装进度落后于设计，跨 session 续做的端到端验证尚未完成
-- TMO 节点与五张表的交互设计已完成，但尚未接线到运行时
+- **PostgreSQL Tier 3 的五张表在仓库中尚不存在**：`db/migrations/` 下 39 个 `.sql` 中零处出现 `checkpoints` / `checkpoint_writes` / `checkpoint_summaries` / `checkpoint_metadata` / `audit_audit_event` 的建表语句。这不是「接线未完成」，而是**表结构本身尚未落地**——本页的 schema 全部来自 ADR-0047 的设计，而非已迁移的数据库
+- 跨 session 续做的端到端验证尚未完成
+- TMO 节点与五张表的交互设计已完成，但 TMO 整体未实装（见 [Orchestration-LangGraph](Orchestration-LangGraph)）
 - `checkpoint_metadata` 的 SCD2 清理策略（何时关闭 `valid_to`）未定
-- 100 张业务表卡在 `docs/wiki/pgwiki/20-database/_table/`，每张的 W/T/M 分类与 retention 策略需逐表复核
+- 93 张业务表卡在 `docs/wiki/pgwiki/20-database/_table/`，与本 Tier 的五张表是两套东西；每张业务表的 W/T/M 分类与 retention 策略需逐表复核
 
 ---
 

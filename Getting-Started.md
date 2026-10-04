@@ -1,6 +1,9 @@
 # Getting Started
 
-> **EN** — Five-minute setup for Star: clone the repository, verify the pinned Rust 1.98.1 toolchain, build the workspace, and run the four quality gates before you open a pull request. The project has no Makefile — every command is spelled out below. On Windows, `cargo` must run with `-j 4`; the default parallelism crashes the host process rather than producing a Rust error.
+> **EN** — Setup takes five minutes: clone, verify the pinned Rust 1.98.1 toolchain, build, then run the four gates.
+> The project has no Makefile. Every command is written out below.
+> On Windows, every cargo command needs -j 4.
+> Default parallelism crashes the host process. It does not produce a Rust error.
 >
 > **中文** — Star 五分钟上手：克隆仓库、确认锁定的 Rust 1.98.1 工具链、构建 workspace，并在提 PR 前跑完四道质量门。项目没有 Makefile，所有命令都在下文逐条列出。Windows 上 `cargo` 必须带 `-j 4`，默认并行度会让宿主进程直接崩溃而不是报 Rust 编译错误。
 
@@ -62,6 +65,32 @@ pnpm test:e2e     # playwright test
 
 ## 4. 仓库地图
 
+```mermaid
+flowchart LR
+    subgraph BE["后端 · Rust"]
+        CR["crates/ · 105<br/>domain-* 40 · star-* 31"]
+    end
+    subgraph FE["前端 · TypeScript"]
+        NXT["frontend/ · Next.js 14<br/>496 ts/tsx · 57 路由"]
+        BFF2["bff/"]
+    end
+    subgraph DATA["数据"]
+        MIG["db/migrations/ · 39 sql"]
+    end
+    subgraph OPS["运维"]
+        DEP["deploy/<br/>kustomize 14 resource + Helm"]
+        SCR["scripts/ · 310 py"]
+    end
+    subgraph DOC["文档"]
+        DOCS["docs/ · 1392 md"]
+    end
+    NXT -->|HTTP| CR
+    BFF2 --> CR
+    CR --> MIG
+    DEP -.-> MIG
+    SCR -.-> DOCS
+```
+
 ```
 Star/
 ├── crates/            105 个 crate 目录
@@ -72,11 +101,11 @@ Star/
 │   └── *-wasm         query / layout / relationship 引擎的 WASM 版本
 ├── frontend/          Next.js 14 App Router（496 个 ts/tsx）
 ├── bff/               Backend for Frontend
-├── db/migrations/     PostgreSQL 迁移
-├── deploy/            kustomize (k3s-local) + Helm chart
+├── db/migrations/     39 个 PostgreSQL 迁移 .sql
+├── deploy/            kustomize (k3s-local，14 resource) + Helm chart
 ├── scripts/           自动化脚本（automation/ 下 119 个 Python 文件）
 ├── tests/             集成与 e2e
-└── docs/              1397 篇设计文档
+└── docs/              1392 篇设计文档
 ```
 
 ## 5. 常用命令速查
@@ -86,7 +115,7 @@ Star/
 | 单 crate 测试（最快反馈） | `cargo test -p star-context --lib -j 4` |
 | CLI 帮助 | `cargo run -p star-cli -- --help` |
 | 数据库迁移 | `db/migrations/` + `scripts/sql/` |
-| 本地 k3s | `deploy/k3s-local/`（kustomize，12 resource） |
+| 本地 k3s | `deploy/k3s-local/`（kustomize，14 resource） |
 | 调试控制台 | `scripts/automation/console_server.py`（Python，8080 端口） |
 
 ## 6. 第一次改动建议
@@ -98,9 +127,10 @@ Star/
 
 ## 已知缺口
 
-- 本机 k3s 集群未整体跑通（Docker Desktop daemon 未运行 + 无 WSL 环境），`deploy/k3s-local/build-and-deploy.sh` 的运行前提在开发机上不成立
-- `deploy/helm/star/Chart.yaml` 第 3 行 description 含未加引号的冒号，`helm template` 解析失败（column 70, mapping values not allowed）
+- 本机 k3s 集群未整体跑通：Docker Desktop daemon 未运行，`k3s`/`k3d`/`kind` 均未安装，`deploy/k3s-local/build-and-deploy.sh` 的运行前提在开发机上不成立
+- `deploy/helm/star/Chart.yaml` 第 3 行 description 含未加引号的冒号，YAML 解析会在 column 70 失败 —— 该缺陷可从文件直接确认，但本机 `helm` 未安装，**当前无法实测 `helm template`**
 - 端到端 Playwright E2E 在近期 CI run 中为 skipped 状态
+- 前端 `npx tsc --noEmit` 存在 4 个既有错误（`FeatureToggles.tsx`、refactor state machine、tailwind-merge），CI 侧按 advisory 处理
 - `gh` CLI 的 keyring token 可能失效，优先用 SSH remote
 
 ---

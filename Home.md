@@ -1,8 +1,12 @@
 # Star
 
-> **EN** — Star is a project-management platform rebuilt for the era where AI is a first-class workflow node. The repository is a Rust Cargo workspace plus a Next.js frontend: **105 crate directories** (97 workspace members, 736 `.rs` files, 40 `domain-*` and 31 `star-*` crates) and **1,397 design documents** under `docs/`. This wiki is the curated public map of the system — 13 pages covering architecture, orchestration, runtime, persistence, engineering navigation, CLI, quality gates, ADRs, roadmap and honest known gaps. Node-level notes and the full 100-table database catalogue deliberately stay in the repository so the wiki stays small enough to read end to end.
+> **EN** — Star is a Rust workspace and a Next.js frontend for AI-first project management.
+> The workspace has 105 crates, 244,199 lines, and 3,656 test attributes.
+> The repository has 1,392 design documents. This wiki has 19 pages.
+> Read Design-vs-Implemented first. It separates real code from design intent.
+> All 32 Mermaid diagrams zoom and pan in the browser.
 >
-> **中文** — Star 是为「AI 即工作流节点」时代重做的项目管理平台。仓库本体是 Rust Cargo workspace + Next.js 前端：**105 个 crate 目录**（97 个 workspace member、736 个 `.rs` 文件、40 个 `domain-*` + 31 个 `star-*`），`docs/` 下 **1397 篇设计文档**。本 wiki 是面向外部读者的精选地图，共 13 页，覆盖架构、编排、运行时、持久化、工程导航、CLI、质量门、ADR、路线图和诚实的已知缺口。节点级笔记和 100 张数据库表刻意留在仓库里，让 wiki 保持「能一口气读完」的体量。
+> **中文** — Star 是为「AI 即工作流节点」时代重做的项目管理平台。仓库本体是 Rust Cargo workspace + Next.js 前端：**105 个 crate 目录**（97 个 workspace member、736 个 `.rs` 文件、244,199 行、3,656 个测试属性），`docs/` 下 **1,392 篇设计文档**。本 wiki 共 19 页、32 张图。请先读 [Design-vs-Implemented](Design-vs-Implemented)：它说明哪些能力在代码里，哪些只在文档里。mermaid 图均可缩放拖拽。
 
 ---
 
@@ -18,20 +22,22 @@ Star 不把 AI 当作旧工具的插件，而是把它当作工作流里的一�
 
 ## 2. 现状快照
 
-> 全部数字为 2026-10-02 在 `main`（`78adb5d5`）工作树上实测，非文档转述。
+> 全部数字于 2026-10-02 对 **`origin/main`（`ced02a5f`）** 用 `git ls-tree` / `git grep` 直接在 git 对象上统计，不经工作区，因此与任何本地分支或未提交改动无关。若你从工作区 `find` 计数，会得到更大的数字（本地存在未跟踪的 brief 文件）。
 
-| 维度 | 实测值 | 取证方式 |
+| 维度 | 实测值 | 取证方式（对 `origin/main`） |
 |---|---|---|
-| crate 目录 | **105** | `crates/` 目录计数 |
-| Cargo workspace member（`crates/*`） | **97** | `Cargo.toml` `[workspace] members` |
-| Rust 源文件 | **736** | `crates/**/*.rs` |
-| `#[test]` 属性 | **2240** | `crates/**/*.rs` 递归计数 |
+| crate 目录 | **105** | `git ls-tree -d origin/main:crates/` |
+| Cargo workspace member（`crates/*`） | **97** | `git show origin/main:Cargo.toml` |
+| Rust 源文件 | **736** | `git ls-tree -r origin/main -- crates/` |
+| `#[test]` / `#[tokio::test]` 属性 | **3656** | `git grep -c -E -e '#\[(tokio::)?test' origin/main -- crates` |
 | `domain-*` / `star-*` crate | **40 / 31** | 目录名过滤 |
-| 前端源文件（`.tsx`/`.ts`） | **496** | `frontend/src` |
-| 设计文档（`.md`） | **1397** | `docs/**` |
+| 前端源文件（`.tsx`/`.ts`） | **496** | `git ls-tree -r origin/main -- frontend/src/` |
+| 设计文档（`docs/**/*.md`） | **1392** | `git ls-tree -r origin/main -- docs/` |
+| 仓库内 `.md` 总数 | **1459** | 含 `AGENTS.md` / `README.md` / `CHANGELOG.md` 等 |
 | ADR | **28** | `docs/**/adr-*.md` |
-| 需求/基本设计/详细设计 | **SRS 22 / BD 19 / DD 16** | `docs/requirements`、`docs/design` |
-| CI workflow | **10** | `.github/workflows/` |
+| 需求/基本设计/详细设计 | **SRS 22 / BD 19 / DD 19** | `docs/` 全范围（`docs/design/` 下 DD 为 17） |
+| CI workflow | **11** | `.github/workflows/*.yml` |
+| PostgreSQL migration | **39 个 `.sql`** | `db/migrations/` |
 
 ## 3. 分层架构一览
 
@@ -53,9 +59,14 @@ flowchart TB
 
 | 页面 | 内容 | 主要读者 |
 |---|---|---|
+| **[Design-vs-Implemented](Design-vs-Implemented)** | **每一项能力的已实装 / 仅设计 / 未验证判定与举证** | **所有人，先读这页** |
+| [Crate-Browser](Crate-Browser) | 105 个 crate 实测行数、测试数、命名空间分布 | 工程师 |
+| [Docs-Index](Docs-Index) | 1392 篇文档的语料结构与入口路径 | 所有人 |
+| [ADR-Audit](ADR-Audit) | ADR 编号重号 / 缺号自动审计、架构 view 分布 | 决策追溯 |
+| [DB-Tables](DB-Tables) | 93 张表卡、26 个 schema、39 个 migration、W/T/M 分类 | 数据层 |
 | [Getting-Started](Getting-Started) | 5 分钟上手、构建与测试命令、阅读路径 | 所有人 |
 | [Architecture-Overview](Architecture-Overview) | 6 层总览、3 视图平行约束、跨层数据流 | 架构读者 |
-| [Agent-View-and-UI](Agent-View-and-UI) | Agent View 三层结构、7 个派生纯函数、布局算法、路由 | 前端 |
+| [Agent-View-and-UI](Agent-View-and-UI) | Agent View 三层结构、7 个派生纯函数、布局算法、annotation 覆盖层 | 前端 |
 | [Orchestration-LangGraph](Orchestration-LangGraph) | L0 七节点、TMO 七节点、9+1 Sub-Agent 类型、通信协议 | 编排层 |
 | [Agent-Runtime-ECS](Agent-Runtime-ECS) | 双模式切换、L0 派发、12 Components、13 Systems | 运行时 |
 | [Domain-Crates](Domain-Crates) | 40 个 `domain-*` 现状、Tier 1-6 接入顺序、验收门 | 领域层 |
@@ -63,20 +74,53 @@ flowchart TB
 | [Engineering-Run-and-Worktree](Engineering-Run-and-Worktree) | Project → Branch → Run → Worktree 导航契约与授权边界 | 全部工程师 |
 | [CLI](CLI) | `star` CLI 十三个子命令、Task CLI Session 闭环 | 工程师 / Agent |
 | [Quality-Gates](Quality-Gates) | 4 道 cargo 门 + 文档治理规则、为什么 `-j 4` | 贡献者 |
-| [ADR-Index](ADR-Index) | 28 篇 ADR 索引 + 5 大架构 view | 决策追溯 |
+| [ADR-Index](ADR-Index) | 28 篇 ADR 索引 + 14 个架构 view 目录 | 决策追溯 |
 | [Roadmap-and-Known-Gaps](Roadmap-and-Known-Gaps) | 当前进度、已知缺口、诚实边界 | 所有人 |
 | [Glossary](Glossary) | 术语表 | 新读者 |
 
-## 5. 10 分钟阅读路径
+## 5. 图解索引
+
+全站 **32 张 mermaid 图**，19 页每页至少 1 张。GitHub 的 mermaid 块**可交互**：滚轮缩放、拖拽平移，状态图与甘特图可点节点。
+
+| 图解 | 位置 | 看什么 |
+|---|---|---|
+| 分层总览 | [Architecture-Overview](Architecture-Overview) §2 | 六层结构与跨层流向 |
+| 跨层时序 | [Architecture-Overview](Architecture-Overview) §4 | 用户输入到落库的完整链路 |
+| 仓库地图 | [Getting-Started](Getting-Started) §4 | 后端 / 前端 / 数据 / 运维 / 文档 |
+| L0 状态流转 | [Orchestration-LangGraph](Orchestration-LangGraph) §1 | 七节点路由 |
+| HITL 时序 | [Orchestration-LangGraph](Orchestration-LangGraph) §6 | 人工决策打断与恢复 |
+| 迟滞区状态机 | [Agent-Runtime-ECS](Agent-Runtime-ECS) §2 | 双模式切换 |
+| 派生画布局 | [Agent-View-and-UI](Agent-View-and-UI) §4 | 环形布局算法 |
+| 画布状态机 | [Agent-View-and-UI](Agent-View-and-UI) §5 | 平移 / 缩放 / 选择 |
+| Tier 依赖链 | [Domain-Crates](Domain-Crates) §3 | 六层接入顺序与验收门 |
+| Checkpoint 三层 | [Persistence-and-Checkpoint](Persistence-and-Checkpoint) §1 | 内存 / SQLite / PostgreSQL |
+| 导航与归属 | [Engineering-Run-and-Worktree](Engineering-Run-and-Worktree) §3 | 四层导航与领域归属 |
+| 执行安全边界 | [CLI](CLI) §4 | 签名前到执行前的六道校验 |
+| 门失败模式 | [Quality-Gates](Quality-Gates) §2 | 五种失败与正确调用 |
+| W/T/M 分类 | [DB-Tables](DB-Tables) §4 | 三类强制规则 |
+| schema 分布 | [DB-Tables](DB-Tables) §3 | 26 个 schema 表数 |
+| migration 主题 | [DB-Tables](DB-Tables) §5 | 39 个 migration 分类 |
+| 判定总览 | [Design-vs-Implemented](Design-vs-Implemented) §2 | 已实装 / 设计 / 未验证 |
+| 编排实测对照 | [Design-vs-Implemented](Design-vs-Implemented) §3 | 树中有 vs 树中无 |
+| 编号轴 | [ADR-Audit](ADR-Audit) §3 | 重号 0034 与缺号 42/48 |
+| ADR 主题分布 | [ADR-Audit](ADR-Audit) §7 | 三组决策主题 |
+| 语料结构 | [Docs-Index](Docs-Index) §2 | 1392 篇文档分布 |
+| IPA V 模型 | [Docs-Index](Docs-Index) §3 | SRS→BD→DD→ADR→报告 |
+| 命名空间 | [Crate-Browser](Crate-Browser) §3 | 105 个 crate 六类分法 |
+| 依赖方向 | [Crate-Browser](Crate-Browser) §7 | 三种 namespace 的依赖 |
+| 导航术语 | [Glossary](Glossary) 导航组 | Project→Branch→Run→Worktree |
+| ERUN 甘特 | [Roadmap-and-Known-Gaps](Roadmap-and-Known-Gaps) §2 | P1/P2/P3 推进节奏 |
+
+## 6. 10 分钟阅读路径
 
 1. 本页（定位 + 数字 + 导航）
-2. [Getting-Started](Getting-Started) — 把项目跑起来
-3. [Architecture-Overview](Architecture-Overview) — 建立整体心智模型
-4. [Engineering-Run-and-Worktree](Engineering-Run-and-Worktree) — 理解主导航契约
-5. [Quality-Gates](Quality-Gates) — 知道改动要过哪些门
-6. [Roadmap-and-Known-Gaps](Roadmap-and-Known-Gaps) — 知道现在做到哪、还差什么
+2. [Design-vs-Implemented](Design-vs-Implemented) — 先知道哪些是真代码
+3. [Getting-Started](Getting-Started) — 把项目跑起来
+4. [Architecture-Overview](Architecture-Overview) — 建立整体心智模型
+5. [Engineering-Run-and-Worktree](Engineering-Run-and-Worktree) — 理解主导航契约
+6. [Quality-Gates](Quality-Gates) — 知道改动要过哪些门
 
-深入方向：编排层看 [Orchestration-LangGraph](Orchestration-LangGraph)，运行时看 [Agent-Runtime-ECS](Agent-Runtime-ECS)。
+深入方向：编排层看 [Orchestration-LangGraph](Orchestration-LangGraph)，运行时看 [Agent-Runtime-ECS](Agent-Runtime-ECS)，代码规模看 [Crate-Browser](Crate-Browser)。
 
 ## 6. 文档体系
 
@@ -84,14 +128,14 @@ flowchart TB
 
 ```
 要件定義書 (SRS)  →  基本設計書 (BD)  →  詳細設計書 (DD)  →  ADR  →  实施报告
-   22 份                19 份              16 份          28 份
+   22 份                19 份              17 份          28 份
 ```
 
 - 需求与设计：`docs/requirements/`、`docs/design/`
 - 架构决策：`docs/architecture/`
 - 数据库设计（IPA SEC 规则，Work / Transaction / Master 三类强制分类）：`docs/data-design/`、`db/migrations/`
-- 设计拓扑（7 篇主拓扑 + 152 份节点笔记）：`docs/wiki/docswiki/`
-- 数据/架构 MOC 与 100 张表卡：`docs/wiki/pgwiki/`
+- 设计拓扑（7 篇主拓扑 + 节点笔记）：`docs/wiki/docswiki/`
+- 数据/架构 MOC 与表卡（93 张）：`docs/wiki/pgwiki/`
 - 实施报告与复盘：`docs/reports/`
 
 ## 7. 本 wiki 的边界
@@ -100,7 +144,7 @@ flowchart TB
 
 - ❌ 部署可用性证明 —— k3s / Docker / WSL 三件套在开发机上未整体跑通，`helm template` 存在已知 YAML 缺陷
 - ❌ 内部治理档案 —— 代签规则、预算换算、招聘材料等内部治理内容不在此公开
-- ❌ 节点级与表级全量索引 —— 152 份节点笔记和 100 张表卡留在 `docs/wiki/`
+- ❌ 节点级与表级全量索引 —— 179 份节点笔记文件和 93 张表卡留在 `docs/wiki/`
 - ❌ 设计文档的复制品 —— 原始 IPA 文档才是权威来源，wiki 是索引 + 摘要
 
 每页末尾都有「已知缺口」小节。项目治理要求**缺标比错标安全**：文档没写的宁可留空，不编造。

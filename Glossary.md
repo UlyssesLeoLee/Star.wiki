@@ -1,12 +1,24 @@
 # Glossary
 
-> **EN** — Terms used across this wiki, kept in English in the Chinese text so they match the code, crate names and commit messages. Grouped into navigation, runtime, orchestration, data and governance.
+> **EN** — Terms used across this wiki keep their English names in the Chinese text.
+> The groups are navigation, runtime, orchestration, data, governance, and interface.
 >
 > **中文** — 本 wiki 各页通用的术语。中文正文中保留英文原词，以便与代码、crate 名和 commit message 一一对应。按导航、运行时、编排、数据、治理五组排列。
 
 ---
 
 ## 导航与工程协作
+
+```mermaid
+flowchart LR
+    P["Project<br/>第一级 · 授权根"] --> B["Cloud Branch<br/>远端合并目标"]
+    B --> R["Engineering Run<br/>canonical 协作工作区"]
+    R --> W["Run Worktree<br/>本地 checkout · focus 目标"]
+    R --> APP["Run App<br/>Task Card / Canvas / Workflow / BI"]
+    APP --> EXEC["TaskExecutionRun<br/>单次执行尝试"]
+    R -.->|不取代主导航| IDX["Project Worktree Index<br/>只读汇总 · 非授权依据"]
+    EXEC -.->|"绝不混用"| R
+```
 
 | 术语 | 含义 |
 |---|---|

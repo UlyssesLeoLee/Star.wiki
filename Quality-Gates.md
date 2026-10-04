@@ -1,6 +1,9 @@
 # Quality Gates
 
-> **EN** — Every change must pass four cargo gates, and on Windows every cargo command needs `-j 4`. The default parallelism does not produce a Rust compile error — it crashes the host process with `STATUS_STACK_BUFFER_OVERRUN` / Windows error 1453 once ~17 crates compile at once, which is easy to misdiagnose as a workspace deadlock. Clippy and cargo doc run advisory rather than blocking, matching `cargo fmt --check`. Documentation governance rules apply alongside the code gates.
+> **EN** — Every change passes four cargo gates. On Windows, every command needs -j 4.
+> Default parallelism crashes the host process. The output has zero Rust error lines.
+> Clippy and cargo doc run advisory. Formatting stays enforced.
+> The main CI runs cargo test on one crate only.
 >
 > **中文** — 任何改动必须过四道 cargo 门，Windows 上所有 cargo 命令必须带 `-j 4`。默认并行度不会报 Rust 编译错误，而是在约 17 个 crate 同时编译时让宿主进程直接崩溃（`STATUS_STACK_BUFFER_OVERRUN` / Windows error 1453），很容易被误诊为「cargo workspace 互锁」。clippy 与 cargo doc 走 advisory 而非阻断，与 `cargo fmt --check` 保持一致。文档治理规则与代码门并行适用。
 
@@ -32,6 +35,27 @@ cargo bench --no-run
 
 ## 2. 各门的实证教训
 
+```mermaid
+flowchart TB
+    subgraph BAD["失败模式与判据"]
+        F1["缺 -j<br/>宿主崩溃 0xc0000409<br/>资源不足 error 1453<br/>error[EXXXX] 行数 = 0"]
+        F2["缺 --all-targets<br/>tests 不编译<br/>漏 9-21 个错误"]
+        F3["只跑 check+fmt+clippy<br/>三者全绿但 e2e 仍死锁"]
+        F4["单 crate 全绿<br/>workspace 仍 5 分钟超时"]
+        F5["clippy 改 advisory<br/>warning 累积无 ratchet"]
+    end
+    subgraph GOOD["正确调用"]
+        G1["cargo check --workspace --all-targets -j 4"]
+        G2["cargo test --workspace --lib -j 4"]
+        G3["CI: cargo test -p star-context --lib -j 4"]
+    end
+    F1 --> G1
+    F2 --> G1
+    F3 --> G2
+    F4 --> G2
+    F5 --> G3
+```
+
 | # | 规则 | 实证结论 |
 |---|---|---|
 | v1 | `cargo check --lib` 不够 | 只查单 crate 会漏 21 个错误，必须 `--workspace --lib` |
@@ -52,13 +76,14 @@ STATUS_STACK_BUFFER_OVERRUN (0xc0000409)
 
 ## 3. CI 现状
 
-`.github/workflows/` 下 10 个 workflow：
+`.github/workflows/` 下 11 个 workflow：
 
 | workflow | 作用 |
 |---|---|
-| `ci.yml` | 主 CI |
+| `ci.yml` | 主 CI，含 `rust-ci` / `e2e-integration` / `cross-platform` / `frontend-ci` / `markdownlint` / `cargo-doc` / `cargo-bench-no-run` 七个 job |
+| `codeql.yml` | 代码扫描 |
 | `coverage.yml` | 覆盖率 |
-| `e2e-integration` / `spawn-e2e` | 端到端与 agent 派发 |
+| `spawn-e2e.yml` | agent 派发端到端 |
 | `p1e-integration.yml` | P1E 集成 |
 | `wasm-build.yml` | WASM 目标构建 |
 | `star-desktop-build.yml` | 桌面端构建 |
@@ -67,7 +92,18 @@ STATUS_STACK_BUFFER_OVERRUN (0xc0000409)
 | `mock-switch-validate.yml` | mock 切换校验 |
 | `pre-tool-use-guard.yml` | 工具调用前置守卫 |
 
-CI 侧已把 clippy / cargo doc / 前端 typecheck / test / build 统一改为 **advisory**（`continue-on-error`），Node 升到 **22 LTS**（20 已 EOL）。主 CI 的 `cargo test` 走单 crate 而非全 workspace——全 workspace 在并行/顺序下会触发 `star-context` 源码中既有的 panic。
+`ci.yml` 内的强制/advisory 分界（实测自文件）：
+
+| 步骤 | 命令 | 强度 |
+|---|---|---|
+| check | `cargo check --workspace --all-targets -j 4` | 强制 |
+| fmt | `cargo fmt --all -- --check` | 强制 |
+| clippy | `cargo clippy --workspace --all-targets -j 4` | advisory |
+| test | `cargo test -p star-context --lib -j 4` | 强制（单 crate） |
+| doc | `cargo doc --workspace --no-deps --all-features -j 4` | advisory |
+| frontend typecheck / test / build | `npx tsc --noEmit` / `npx vitest run` / `npx next build` | advisory |
+
+已核实：`node-version: "22"`、无 `RUSTDOCFLAGS=-D warnings`、`continue-on-error` 共 5 处。主 CI 的 `cargo test` 走单 crate 而非全 workspace —— 全 workspace 会触发 `star-context` 源码中既有的 panic。
 
 ## 4. 文档治理规则
 

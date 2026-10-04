@@ -1,6 +1,9 @@
 # Agent Runtime — ECS
 
-> **EN** — The Rust Agent Runtime Core is designed as three layers (L0 dispatch, L1 ECS, L2 shared business pools) with an automatic **dual-mode** switch: Lightweight below 10 resident agents, a hysteresis zone at 10–11, ECS mode at 12 or more held for 30 seconds. L0's building blocks (dispatcher, scheduler, task queue, telemetry, quota) already exist as separate crates; the L1 ECS (9 archetypes, 12 components, 13 systems) is design-only. The mode switch must be lossless: no dropped events, no duplicated tool calls, no lost agent state.
+> **EN** — The Rust Agent Runtime Core has three layers: L0 dispatch, L1 ECS, and L2 shared pools.
+> A mode switch selects Lightweight below 10 resident agents. A hysteresis zone covers 10 to 11.
+> ECS mode starts at 12 agents held for 30 seconds. The switch must lose no event and duplicate no tool call.
+> L0 crates exist. The L1 ECS world does not exist in the tree.
 >
 > **中文** — Rust Agent Runtime Core 设计为三层（L0 派发、L1 ECS、L2 业务共享池），并带**双模式**自动切换：常驻 agent 少于 10 走 Lightweight，10–11 为迟滞区，≥12 并持续 30 秒切 ECS。L0 的构件（dispatcher、scheduler、task queue、telemetry、quota）已作为独立 crate 落地；L1 ECS（9 Archetype / 12 Components / 13 Systems）目前仅有设计。模式切换必须无损：不丢 Event、不重复 Tool、不丢 Agent State。
 

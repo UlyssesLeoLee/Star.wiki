@@ -1,6 +1,9 @@
 # Architecture Overview
 
-> **EN** — Star is organised as six layers: UI, orchestration, runtime, domain, persistence and platform. Three architecture views (Agent View, LangGraph orchestration view, Agent Runtime view) are deliberately kept **parallel**: no business-subdomain-to-bounded-context mapping is drawn between them, and the Agent View shares data with the others only through the zustand store. The master topology below is the "should-be" state derived from seven design sources; the delta against the implemented tree is tracked in [Roadmap-and-Known-Gaps](Roadmap-and-Known-Gaps).
+> **EN** — Star has six layers: UI, orchestration, runtime, domain, persistence, and platform.
+> Three architecture views stay parallel. No mapping joins a business subdomain to a bounded context.
+> The Agent View shares data through the zustand store only.
+> The master diagram shows the design intent. The delta against code is listed in Design-vs-Implemented.
 >
 > **中文** — Star 按六层组织：UI、编排、运行时、领域、持久化、平台。三个架构视图（Agent View、LangGraph 编排 view、Agent Runtime view）刻意保持**平行**：三者之间不画业务子域↔DDD bounded context 映射，Agent View 只通过 zustand store 与其他视图共享数据。下图主拓扑是从 7 份设计源头推导出的「设计应有态」，与实装树的差异记录在 [Roadmap-and-Known-Gaps](Roadmap-and-Known-Gaps)。
 

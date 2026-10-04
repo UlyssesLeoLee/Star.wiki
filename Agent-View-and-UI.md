@@ -1,6 +1,9 @@
 # Agent View and UI
 
-> **EN** — The Agent View is a *derived* view: three read-only collections in a zustand store (agent sessions, worktrees, work items) are fed through seven pure functions that produce canvas nodes, connectors and a viewport. It holds no authoritative facts and never calls another view's actions. This page documents the three-tier structure, the derivation chain, the layout algorithm, the routes and the documented edge cases.
+> **EN** — The Agent View is a derived view. Seven pure functions compute the canvas from three store collections.
+> The view holds no authoritative facts. It never calls actions of another view.
+> An annotation overlay sits on the canvas. It adds seven editing capabilities.
+> Node layout stays derived. Annotation positions persist.
 >
 > **中文** — Agent View 是一个**派生**视图：zustand store 里的三个只读集合（agent session、worktree、work item）经七个纯函数计算出画布节点、连接线和视口。它不持有权威事实，也不调用其他视图的 action。本页记录三层结构、派生链、布局算法、路由表和已文档化的异常分支。
 
@@ -121,12 +124,28 @@ stateDiagram-v2
 
 设计原则：局部降级优先于整体失败 —— 关联数据缺失时画部分画布，不抛错。
 
+## 8. Annotation 覆盖层（已实装）
+
+在派生画布之上，Agent View 另有一层**可编辑 annotation 覆盖层**（Miro-like），按顺序落地为 7 个 commit：
+
+| 能力 | 说明 | 代码位置 |
+|---|---|---|
+| localStorage 持久化 | annotation 落 `localStorage`，刷新后保留 | `lib/agent-view/annotationApi.ts` |
+| 文本编辑模式 | 进入 annotation 文本编辑 | `annotationApi.ts` |
+| 拖拽移动 | 拖动 annotation 改变位置 | `annotationApi.ts` |
+| 多选 / marquee 框选 / 批量删除 | 框选多个 annotation 后统一删除 | `components/agent-view/AgentCanvasView.tsx` |
+| undo / redo 历史栈 | 编辑历史回退 | `annotationHistory.ts` |
+| eraser 橡皮擦工具 | 橡皮擦模式擦除 | `AgentCanvasView.tsx` |
+| minimap annotation 信标 | minimap 上显示 annotation 位置标记 | `AgentCanvasView.tsx` |
+
+关键区分：**节点的布局是派生的（不持久化，每次由 7 个纯函数重算）；annotation 是用户显式创作的内容（持久化）**。两者生命周期不同，不要混为一谈。
+
 ## 已知缺口
 
-- 画布位置不持久化，刷新后回到默认视口
-- minimap 节点位置点击跳转未实现
+- **节点位置不持久化**：画布上的 agent / worktree / work_item 节点坐标每次由纯函数重算，用户拖动节点不会保留（annotation 层的位置则会保留）
 - agent / worktree 状态的 i18n 字典未落地
 - Agent View 是纯前端 in-memory 视图，不接后端 MCP / Star-LG
+- 节点视觉规格（颜色 / 尺寸）当前硬编码在 `layout.ts` 常量中，未抽为设计 token
 
 ---
 

@@ -1,6 +1,8 @@
 # Orchestration — LangGraph View
 
-> **EN** — The orchestration view is a two-level hierarchy: a singleton **L0 Top Agent** (seven nodes) that fans work out to an **L1 Sub-Agent Pool** of nine agent archetypes plus a task-orchestrator type, coordinated by **TMO** (TaskOperationsManager, seven cross-task nodes). Cross-task operations must go through L0 — L1↔L1 direct communication is prohibited. **Implementation status: this view is designed but not yet implemented**; the Python `star-lg` crate does not exist in the tree, and the Rust side only touches LangGraph through `arg-bridge`.
+> **EN** — A two-level hierarchy drives orchestration. The L0 Top Agent fans work out to an L1 Sub-Agent Pool.
+> Seven TMO nodes coordinate all cross-task operations. L1 to L1 calls are prohibited.
+> The Python star-lg crate does not exist in the tree. Rust code touches LangGraph only in arg-bridge.
 >
 > **中文** — 编排 view 是两级层次结构：单例 **L0 全体代理**（7 节点）把工作扇出到 **L1 Sub-Agent Pool**（9 种 agent 原型 + 1 种任务编排型），跨任务操作由 **TMO**（TaskOperationsManager，7 个跨任务节点）协调。跨任务操作必须经 L0，**禁止 L1↔L1 直连**。**落地状态：本 view 仅有设计，尚未实装** —— Python `star-lg` crate 不在仓库树中，Rust 侧只有 `arg-bridge` 接触 LangGraph。
 

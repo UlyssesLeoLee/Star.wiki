@@ -1,6 +1,8 @@
 # Domain Crates
 
-> **EN** — The workspace currently contains **40 `domain-*` crates** and **31 `star-*` service crates**. The design integrates domain crates in six dependency-ordered tiers (foundation → business atom → entity → composite → extension → advanced), each tier gated by tests, DDD review and domain-lead sign-off. This page contrasts the measured tree against the 22+1-crate integration plan, and records the honest delta: the plan targeted 22 crates, more have since landed, and the five "to be created" runtime crates were renamed into the `star-*` namespace.
+> **EN** — The workspace has 40 domain crates and 31 star service crates.
+> The design integrates domain crates in six dependency tiers. Each tier has a test and sign-off gate.
+> The plan named 22 crates. More have landed. Nine planned runtime crates use star names instead.
 >
 > **中文** — workspace 现有 **40 个 `domain-*` crate** 和 **31 个 `star-*` service crate**。设计按依赖顺序分六层接入（基础 → 业务原子 → 业务实体 → 业务复合 → 业务扩展 → 业务高级），每层有测试、DDD Review 与域 Lead 签字门。本页对照实测树与 22+1 crate 接入计划，并如实记录差异：计划针对 22 个 crate，实际落地更多，设计里"待新建"的 9 个运行时 crate 最终落在 `star-*` 命名空间。
 
@@ -31,6 +33,25 @@
 `star-*` 侧 31 个：`star-api-rest`、`star-cache`、`star-canvas`、`star-cli`、`star-context`、`star-context-tiering`、`star-credential`、`star-desktop`、`star-dispatcher`、`star-dto`、`star-eventbus`、`star-game`、`star-mcp`、`star-memory`、`star-mutex`、`star-ops`、`star-pg-adapter`、`star-quota`、`star-registry`、`star-sa`、`star-saga`、`star-scheduler`、`star-sse`、`star-task`、`star-taskgraph`、`star-taskqueue`、`star-telemetry`、`star-treesitter`、`star-vcs`、`star-webhook`、`star-workflow`。
 
 ## 3. 设计接入顺序（Tier 1–6）
+
+```mermaid
+flowchart TB
+    T1["Tier 1 基础数据<br/>domain-tenant / identity / permission"]
+    T2["Tier 2 业务原子<br/>workspace / project / work-item"]
+    T3["Tier 3 业务实体<br/>worktree / agent / feedback / decision"]
+    T4["Tier 4 业务复合<br/>scm / validation / automation / search"]
+    T5["Tier 5 业务扩展<br/>policy / notification / context / resume"]
+    T6["Tier 6 业务高级<br/>audit / integration / event / flow / lease"]
+    T1 --> T2 --> T3 --> T4 --> T5 --> T6
+    T1 -.->|每层测试 + DDD Review + 域 Lead 签字| G["验收门"]
+    T2 -.-> G
+    T3 -.-> G
+    T4 -.-> G
+    T5 -.-> G
+    T6 -.-> G
+    N1["★ 实测：树中 40 个 domain-*<br/>plan / lease / resume / policy / decision 未落地"]
+    T6 -.-> N1
+```
 
 设计文档（`docs/architecture/2026-08-26-upgrade/spec/integration/`）规定按依赖深度分 6 层接入，每层有独立验收门：
 

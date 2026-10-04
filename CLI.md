@@ -1,6 +1,9 @@
 # CLI
 
-> **EN** — `star-cli` produces a single `star` binary with thirteen top-level subcommands covering agents, tasks, submission, projects, issues, context, code, workspaces, worktrees, merge requests, tests and pipelines, plus a skill registry. The bar for calling a CLI capability "available" is deliberately high: an authorized Run/Worktree/Task binding, real execution with controlled tool calls, cancellation and resume, independent verification, bounded auditable output, and write-back of results. UI-only, mock, seed, preview adapters or REST contracts do not qualify.
+> **EN** — star-cli builds one star binary with 13 subcommands.
+> The bar for an available CLI capability is high. It needs an authorized binding, real execution, cancel and resume, independent verification, bounded output, and write-back.
+> UI only, mock, seed, and REST contracts do not qualify.
+> Five CLI session routes exist in group_api/cli_sessions.rs.
 >
 > **中文** — `star-cli` 产出单一 `star` 二进制，十三个顶层子命令覆盖 agent、任务、提交、项目、issue、context、代码、workspace、worktree、MR、测试与 pipeline，另有 skill registry。把一个 CLI 能力标为「可用」的门槛被刻意设得很高：已授权的 Run/Worktree/Task 绑定、真实执行与可控工具调用、取消/恢复、独立验证、有限且可审计的输出，以及结果回写。只有 UI、mock、seed、预览适配器或 REST 契约的，不算闭环。
 
@@ -44,17 +47,19 @@
 
 ## 3. Task CLI Session API
 
-CLI 在 Task Card 内运行，对应的 API 契约（路径见 [Engineering-Run-and-Worktree](Engineering-Run-and-Worktree)）：
+CLI 在 Task Card 内运行，对应的 API 契约（路径见 [Engineering-Run-and-Worktree](Engineering-Run-and-Worktree)）。以下五条路由与 `no-store` 语义均已核实存在于 `crates/star-api-rest/src/group_api/cli_sessions.rs`：
 
 | 方法与路径 | 作用 | 关键约束 |
 |---|---|---|
-| `POST .../work-items/{id}/cli-sessions` | 启动 CLI Session | 需 `agent_session:start` + writer membership；只有**实际运行并签发 ≤60 秒 single-use ticket** 后才返回成功 |
+| `POST .../work-items/{id}/cli-sessions` | 启动 CLI Session | 需 `agent_session:start` + writer membership；只有**实际运行并签发 single-use ticket** 后才返回成功 |
 | `GET .../cli-sessions?limit=N` | 列出最近 session（供刷新后恢复发现） | limit 默认 20、范围 1–50；只返回 session ID、有限状态、exit code、updated_at |
 | `GET .../cli-sessions/{id}` | 查询状态 | 不含 PTY 数据或 ticket |
 | `DELETE .../cli-sessions/{id}` | 请求取消 | 按完整 binding 幂等取消并写关联 TaskRun 审计 |
-| `POST .../cli-sessions/{id}/attachment-tickets` | 浏览器断线恢复 | 重新签发**新鲜**的 ≤60 秒单次 ticket，旧 ticket 不复用 |
+| `POST .../cli-sessions/{id}/attachment-tickets` | 浏览器断线恢复 | 重新签发**新鲜**的单次 ticket，旧 ticket 不复用 |
 
-所有响应 `no-store`；无 provisioner 时返回 503。
+所有响应带 `Cache-Control: no-store`；无 provisioner 时经 `map_provision_error` 映射为 `service_unavailable`（503）。
+
+> ticket「≤60 秒」与 grant「≤5 分钟」两个时限来自详细设计 `DD-WORKTREE-GROUP-001`；代码中可见 `attachment_ticket_expires_at` 字段与 `validate_receipt`，但具体秒数常量本次未逐行核对。
 
 ## 4. 执行环境的安全边界
 
@@ -81,7 +86,7 @@ cargo run -p star-cli -- --json task list
 
 ## 已知缺口
 
-- CLI Session 的 provisioner 与 Runtime 端到端链路仍在接线中，部分路径按设计返回 503
+- CLI Session 的五条路由已实装，但 provisioner 与 Runtime 的端到端链路仍需真实运行验证；无 provisioner 时按设计返回 503
 - 附件 ticket 的断线恢复路径缺少压测实证
 - 已知 TOCTOU 边界：路径字符串校验无法防御「检查后替换目录」，依赖受控执行器维持绑定
 - `star skill` 注册表与主导航 Run context 的联动尚未打通

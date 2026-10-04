@@ -1,6 +1,9 @@
 # Engineering Run and Worktree
 
-> **EN** — The left navigation of Star is fixed to one chain: **Project → Cloud Branch → Engineering Run → Run Worktree**. Project is the first level, Branch is the remote merge target, the Engineering Run is the canonical cross-app collaboration workspace, and the Worktree is the local checkout bound to that Run and Branch. Selecting a Run Worktree opens that Run's app tabs and sets the focus / CLI / Git target. This page documents the navigation contract, the deep links, the ownership split between domains, and the authorization rules every request must re-check.
+> **EN** — The left navigation follows one chain: Project, then Cloud Branch, then Engineering Run, then Run Worktree.
+> Selecting a Run Worktree opens that Run's app tabs. It also sets the focus, CLI, and Git target.
+> The canonical deep link is an implemented page route. The backend has 15 Group API modules.
+> Every request re-checks actor, scope, tenant, membership, and binding.
 >
 > **中文** — Star 左侧主导航固定为一条链：**Project → Cloud Branch → Engineering Run → Run Worktree**。Project 是第一级，Branch 是远端合并目标，Engineering Run 是跨 App 的 canonical 协作工作区，Worktree 是绑定到该 Run 与 Branch 的本地 checkout。选中 Run 内 Worktree 后才打开该 Run 的 App tabs，并将其设为 focus / CLI / Git 目标。本页记录导航契约、深链、各领域的归属划分，以及每个请求都必须重新校验的授权规则。
 
@@ -21,14 +24,44 @@ Project Worktree Index 可以**汇总**该 Project 跨 Branch / Run / Worktree �
 
 ## 2. 导航与深链
 
-| 路由 | 用途 |
-|---|---|
-| `/projects/{project_id}/branches/{branch_id}/runs/{engineering_run_id}/worktrees/{worktree_id}?tab={app_id}` | canonical Run shell 深链。每次解析并授权 Project/Branch/Run，确认 Worktree 当前 binding 后设置 focus；`tab` 只选择同级 Run App，不授予 capability |
-| `/worktree?project_id={project_id}` | 兼容 Project Worktree Index 路由。`project_id` 只是目标引用，服务端仍须校验 Project membership |
+| 路由 | 用途 | 状态 |
+|---|---|---|
+| `/projects/{project_id}/branches/{branch_id}/runs/{engineering_run_id}/worktrees/{worktree_id}?tab={app_id}` | canonical Run shell 深链。每次解析并授权 Project/Branch/Run，确认 Worktree 当前 binding 后设置 focus；`tab` 只选择同级 Run App，不授予 capability | ✅ 页面路由已实装：`frontend/src/app/(app)/projects/[project_id]/branches/[branch_id]/runs/[engineering_run_id]/worktrees/[worktree_id]/page.tsx` |
+| `/worktree?project_id={project_id}` | 兼容 Project Worktree Index 路由。`project_id` 只是目标引用，服务端仍须校验 Project membership | ✅ 实装：`app/worktree/AuthorizedProjectSelector.tsx` |
+
+后端对应的 Group API 共 15 个模块，位于 `crates/star-api-rest/src/group_api/`：`engineering_runs.rs`、`cli_sessions.rs`、`task_runs.rs`、`canvas.rs`、`work_items.rs`、`worktrees.rs`、`worktree_lifecycle.rs`、`group_apps.rs`、`execution_profiles.rs` 等。
 
 选择 Run 内 Worktree 后才显示右侧 tabs；Worktree 本身只作为 focus / checkout target。
 
 ## 3. 领域归属
+
+```mermaid
+flowchart TB
+    subgraph NAV["导航层"]
+        N1["Project<br/>第一级 · 授权根"]
+        N2["Cloud Branch<br/>远端合并目标"]
+        N3["Engineering Run<br/>canonical 协作工作区"]
+        N4["Run Worktree<br/>本地 checkout · focus / CLI / Git 目标"]
+        N1 --> N2 --> N3 --> N4
+    end
+    subgraph OWN["事实归属"]
+        O1["Engineering Run Domain<br/>Run membership · App context"]
+        O2["Worktree Domain<br/>checkout 生命周期 · binding"]
+        O3["Work Item Domain<br/>task / plan / relation"]
+        O4["Canvas Domain<br/>Run 范围 Canvas"]
+        O5["Agent / Runtime Domain<br/>TaskExecutionRun · 执行 · 终端"]
+        O6["Workflow / Plugin / BI / Audit"]
+    end
+    subgraph IDX["汇总视图，不取代主导航"]
+        I1["Project Worktree Index<br/>只读 · 非授权依据"]
+    end
+    N3 --> O1
+    N4 --> O2
+    N3 --> O3
+    N3 --> O4
+    N4 --> O5
+    N1 --> I1
+```
 
 | 领域 | 持有的事实 |
 |---|---|

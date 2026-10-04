@@ -1,6 +1,9 @@
 # Roadmap and Known Gaps
 
-> **EN** — This page separates what is built from what is designed and what is not yet verified. The main engineering line is the **Engineering Run** work (`ERUN-*`): the canonical `Project → Branch → Run → Worktree` directory, authorized read APIs and Run context. The biggest honest gap is that the LangGraph orchestration view and the L1 ECS runtime are **design-only**, and local k3s bring-up is **not verified** on the development machine.
+> **EN** — This page separates three states: implemented, design only, and unverified.
+> The main engineering line is the Engineering Run work.
+> The largest honest gap: the LangGraph orchestration view and the L1 ECS runtime exist only in documents.
+> Local k3s bring-up is not verified on the development machine.
 >
 > **中文** — 本页把「已建成」「仅有设计」「尚未验证」三类严格分开。当前主线是 **Engineering Run**（`ERUN-*`）：canonical 的 `Project → Branch → Run → Worktree` 目录、授权只读 API 与 Run context。最大的诚实缺口是：LangGraph 编排 view 与 L1 ECS 运行时**仅有设计**，本地 k3s 起集群**未经验证**。
 
@@ -16,15 +19,31 @@
 
 ## 2. 当前主线：Engineering Run
 
+```mermaid
+gantt
+    dateFormat YYYY-MM-DD
+    axisFormat %m-%d
+    title ERUN 主线推进（截至 2026-10-02）
+    section P1 已合入
+    目录持久化 + canonical 导航          :done, p1a, 2026-09-28, 5d
+    授权只读 API（engineering_runs）      :done, p1b, 2026-09-30, 4d
+    架构交付指南                        :done, p1c, 2026-10-01, 2d
+    section P2 进行中
+    Task Card 内 CLI 打开               :active, p2a, 2026-10-01, 7d
+    Hook 面板 + 深链                    :p2b, after p2a, 7d
+    section P3 待启动
+    Run Apps 选型与接入                 :p3a, after p2b, 14d
+```
+
 近期提交集中在 Engineering Run 目录与导航：
 
 | 阶段 | 内容 | 状态 |
 |---|---|---|
-| P1 | Branch / Engineering Run 目录持久化、canonical 导航、授权只读 API、架构交付指南 | ✅ 已合入 |
-| P2 | Task Card 内 CLI 打开、Hook 面板、Hook 深链 | 🚧 进行中（brief 已落档） |
+| P1 | Branch / Engineering Run 目录持久化、canonical 导航、授权只读 API、架构交付指南 | ✅ 已合入（6 份 `docs/briefs/ERUN-P1-*` 已在仓库中跟踪） |
+| P2 | Task Card 内 CLI 打开、Hook 面板、Hook 深链 | 🚧 进行中 —— 设计 brief 存在于本地工作区但**尚未进入版本库**，不构成可追溯交付 |
 | P3 | Run Apps 选型与接入 | 🚧 待启动 |
 
-已完成的关键能力：主导航按 `Project → Cloud Branch → Engineering Run → Run Worktree` 展开；选中 Run 内 Worktree 才打开该 Run 的右侧 tabs 并设为 focus / CLI / Git 目标；Project Worktree Index 作为汇总视图存在，但不取代主导航。
+已完成的关键能力：主导航按 `Project → Cloud Branch → Engineering Run → Run Worktree` 展开；canonical 深链已是**实装页面路由** `frontend/src/app/(app)/projects/[project_id]/branches/[branch_id]/runs/[engineering_run_id]/worktrees/[worktree_id]/page.tsx`；后端对应 `crates/star-api-rest/src/group_api/engineering_runs.rs`（该目录下共 15 个 Group API 模块，含 `cli_sessions.rs`、`task_runs.rs`、`canvas.rs`、`work_items.rs`）。
 
 **尚未关闭**：Run Apps ownership、SCM ingest、授权 provisioning、目标 DB 与运行验收。目录实现**不等于**生产协作闭环。
 
@@ -43,15 +62,18 @@
 
 ### 3.2 本机未验证的部署资产
 
+> 探针于 2026-10-02 在开发机上重跑。**注意：仓库 `README.md` 里的这组数据记录于 2026-09-14，已部分过期**（`helm` 当时可用，现在没有了），以本表为准。
+
 | 探针 | 结果 |
 |---|---|
-| `docker ps` | FAIL —— Docker Desktop daemon 未运行 |
-| `which k3s` / `k3d` / `kind` | NOT FOUND |
-| `kubectl cluster-info` | TIMEOUT（kubeconfig 指向 `127.0.0.1:52551`，无监听） |
-| `kubectl kustomize deploy/k3s-local/` | OK —— 产出 12 resource（1 Namespace + 1 ServiceAccount + 2 ConfigMap + 4 Service + 4 Deployment） |
-| `helm template deploy/helm/star/` | FAIL —— `Chart.yaml` 第 3 行 description 含未加引号的冒号（column 70, mapping values not allowed） |
+| `docker ps` | FAIL —— Docker Desktop daemon 未运行（`npipe:////./pipe/dockerDesktopLinuxEngine` 无法连接） |
+| `k3s` / `k3d` / `kind` | NOT FOUND |
+| `helm` | **NOT FOUND**（2026-09-14 时为 v4.2.4，现已不在 PATH） |
+| `kubectl` | FOUND |
+| `kubectl kustomize deploy/k3s-local/` | OK —— 产出 **14** 个 resource（README 记的 12 已过期） |
+| `deploy/helm/star/Chart.yaml` | **存在缺陷**：第 3 行 description 含未加引号的冒号（`8 services: cli/mcp/...`）。YAML 解析会在 column 70 失败。缺陷本身可从文件直接确认，但本机无 `helm`，**当前无法复现 `helm template` 失败** |
 | 端到端 Playwright E2E | 近期 CI run 中 skipped |
-| `cargo test --workspace` | `star-context` 源码存在既有 panic，CI 侧改跑单 crate 规避 |
+| `cargo test --workspace` | `star-context` 源码存在既有 panic，CI 侧改跑单 crate 规避（见 [Quality-Gates](Quality-Gates)） |
 
 ### 3.3 文档与编号
 
@@ -73,9 +95,9 @@
 
 ## 5. 本 wiki 的诚实边界
 
-- 本 wiki 描述的是 **2026-10-02** 的 `main`（`78adb5d5`）状态；仓库进展很快，数字会变
-- 数字全部为工作树实测，未从文档转述（仓库 `README.md` 中的部分统计已滞后）
-- 页面中「设计态」与「已实装」严格区分，不把设计意图写成已交付能力
+- 本 wiki 描述的是 **2026-10-02** 的 **`origin/main`（`ced02a5f`）** 状态。全部计数用 `git ls-tree` / `git grep` 直接统计 git 对象，不受本地分支或未提交改动影响
+- 仓库进展很快，数字会变；`main` 在本次统计当天已从 `78adb5d5` 推进到 `ced02a5f`
+- 页面中「设计态」与「已实装」严格区分，不把设计意图写成已交付能力。凡是本次未能用代码或 git 对象证实的断言，已就地标注来源与证伪状态
 
 ---
 

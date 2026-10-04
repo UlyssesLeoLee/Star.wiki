@@ -1,24 +1,43 @@
 # ADR Index
 
-> **EN** — Star records architecture decisions as numbered ADRs under `docs/**/adr-*.md`. There are 28 today, numbered 0021–0049 with two gaps: the number 0034 is used twice (`adr-0034-jira-ification` and `adr-0034-phase-e-architecture`) and 0042 is absent. The index below is a table of contents, not a summary — the ADR file is the authority for status and rationale.
+> **EN** — Star keeps 28 ADR files under 27 numbers. Two files use number 0034.
+> Numbers 0042 and 0048 do not exist.
+> ADR files sit in 14 view directories under docs/architecture.
+> The internal MOC lists 27 files and 5 views. Both counts are out of date.
 >
 > **中文** — Star 用编号 ADR 记录架构决策，路径 `docs/**/adr-*.md`，现有 28 篇，编号 0021–0049，中间有两处缺口：编号 0034 被两篇占用（`adr-0034-jira-ification` 与 `adr-0034-phase-e-architecture`），0042 缺号。下表是目录而非摘要，状态与理由以 ADR 原文为准。
 
 ---
 
-## 1. 五大架构 view
+## 1. 架构 view 目录
 
-ADR 分布在五个架构视图目录中：
+ADR 分布在 `docs/architecture/` 下的**15 个** view 目录中（实测；仓库内部的 pgwiki MOC 只列了 5 个，已滞后）：
 
 | view | 说明 |
 |---|---|
 | `2026-08-26-upgrade` | 阶段性架构演进、checkpointer Tier 3、跨域编排 |
 | `2026-09-02-upgrade` | 跨端（mobile-flutter-mvp）等扩展 |
 | `2026-09-03-agent-runtime` | Agent Runtime 基本/详细设计 |
+| `2026-09-03-arg` | `arg*` crate 侧（Agent Runtime Graph） |
 | `2026-09-03-langgraph` | LangGraph 编排 view 基本/详细设计 |
 | `2026-09-03-treesitter-worktree-graph` | 基于 tree-sitter 的 worktree 代码图 |
+| `2026-09-07-exclusion-idempotency` | 排除与幂等 |
+| `2026-09-09-subtask-binding` | 子任务绑定 |
+| `2026-09-22-aci-mock-interface` | ACI mock 接口 |
+| `2026-09-22-mock-switches` | mock 开关 |
+| `2026-09-28-upgrade` / `2026-09-29-upgrade` / `2026-09-30-upgrade` / `2026-10-01-upgrade` | 近期四次迭代升级 |
+
+ADR 密度最高的三个 view 是 `2026-08-26-upgrade`、`2026-09-03-agent-runtime` 与 `2026-09-03-langgraph`。
 
 ## 2. ADR 目录
+
+```mermaid
+flowchart TB
+    A["合作与集成基线<br/>0021-0033 · 13 篇"]
+    B["阶段演进与跨域<br/>0034-0041 · 9 篇<br/>含 0034 重号 2 篇"]
+    C["运行时与持久化<br/>0043-0049 · 6 篇<br/>缺 0042 / 0048"]
+    A --> B --> C
+```
 
 ### 合作与集成基线（0021–0033）
 
@@ -68,8 +87,11 @@ ADR 分布在五个架构视图目录中：
 | 问题 | 详情 |
 |---|---|
 | **重号** | 0034 被两篇占用：`adr-0034-jira-ification.md` 与 `adr-0034-phase-e-architecture.md` |
-| **缺号** | 0042 不存在（0041 直接跳到 0043） |
+| **缺号** | 0042 与 0048 均不存在（0041→0043，0047→0049） |
 | **索引滞后** | `docs/wiki/pgwiki/30-architecture/MOC.md` 列出 27 篇，缺 `adr-0049-task-card-auto-worktree.md` |
+| **view 索引滞后** | 同一 MOC 只列 5 个架构 view，实际 `docs/architecture/` 有 14 个目录 |
+
+完整的自动审计见 [ADR-Audit](ADR-Audit)。
 
 重号不影响内容可读性，但会让「引用 ADR-0034」这种写法产生歧义。**引用时必须写完整文件名**，不要只写编号。
 
@@ -85,7 +107,7 @@ ADR 分布在五个架构视图目录中：
 
 - ADR 0034 编号冲突未解
 - 0042 缺号原因未记录
-- pgwiki 的 Architecture MOC 未包含 `adr-0049`
+- pgwiki 的 Architecture MOC 未包含 `adr-0049`，且只列了 5/14 个架构 view
 - 部分 ADR 章节仍带 `[TBD]` 标记，对应项在各自文档的追踪矩阵中跟踪
 
 ---
