@@ -17,6 +17,20 @@ LINK = re.compile(r"\[([^\]\n]+)\]\(([^)\s]+)\)")
 IMG = re.compile(r"!\[([^\]\n]*)\]\(([^)\s]+)\)")
 HEAD = re.compile(r"^##\s+(\d+)\.", re.M)
 
+# 旧基线 `origin/main@ced02a5f` 的数字。上一轮替换只覆盖了部分写法，
+# 漏掉的变体（英文摘要、"19 pages"、"Group API 15"）正是自审抓出来的。
+STALE: dict[str, str] = {
+    r"244,199|244199": "LOC 244,199",
+    r"3,656|3656(?!\d)": "tests 3,656",
+    r"1,392|\b1392\b": "docs 1,392",
+    r"39 个 SQL|39 个 \.sql|39 个 migration": "migration 39",
+    r"Group API\D{0,20}\b15\b|15 个模块": "Group API 15",
+    r"This wiki has 19 pages|本 wiki 共 19 页": "wiki 19 pages",
+    r"\*\*736\*\*|736 个 `\.rs`": "rs files 736",
+    r"SRS 22|BD 19|DD 19": "V-model old counts",
+    r"32 张|40\+ 张|32 Mermaid|40\+ Mermaid": "mermaid count",
+}
+
 
 def main() -> int:
     pages = sorted(p for p in WIKI.glob("*.md"))
@@ -68,6 +82,28 @@ def main() -> int:
         fences = len(re.findall(r"^```", text, re.M))
         if fences % 2 != 0:
             errors.append(f"{p.name}: odd number of code fences ({fences})")
+
+        # 6. 过期基线残留（自审新增：上一轮只替换了部分写法，漏掉的正是这些）
+        for pat, label in STALE.items():
+            for m in re.finditer(pat, text):
+                line_no = text[: m.start()].count("\n") + 1
+                line = text.splitlines()[line_no - 1]
+                # 变更对照表（"244,199→250,602"）是有意保留的
+                if "→" in line or "->" in line:
+                    continue
+                errors.append(f"{p.name}:{line_no}: stale {label} -> {line.strip()[:70]}")
+
+        # 7. 图解索引的章节号必须真实存在
+        for label, target, sec in re.findall(
+            r"\|\s*\[([A-Za-z0-9\-]+)\]\(([A-Za-z0-9\-]+)\)\s*§(\d+)\s*\|", text
+        ):
+            tp = WIKI / f"{target}.md"
+            if not tp.exists():
+                errors.append(f"{p.name}: diagram index -> missing page {target}")
+                continue
+            heads = re.findall(r"^##\s+(\d+)\.", tp.read_text(encoding="utf-8"), re.M)
+            if sec not in heads:
+                errors.append(f"{p.name}: diagram index -> {target} §{sec} not found (has {heads})")
 
     # 6. 反向链接：孤岛页检测
     linked: set[str] = set()

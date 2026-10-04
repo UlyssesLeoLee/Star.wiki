@@ -186,7 +186,7 @@ flowchart TB
 | annotation 覆盖层 7 项能力 | ✅ 已实装 | `annotationApi.ts`、`annotationHistory.ts`、`AgentCanvasView.tsx` |
 | canonical Run 深链 | ✅ 已实装 | `app/(app)/projects/[project_id]/branches/[branch_id]/runs/[engineering_run_id]/worktrees/[worktree_id]/page.tsx` |
 | Project Worktree Index | ✅ 已实装 | `app/worktree/AuthorizedProjectSelector.tsx` |
-| Group API 15 模块 | ✅ 已实装 | `crates/star-api-rest/src/group_api/` |
+| Group API 16 模块 | ✅ 已实装 | `crates/star-api-rest/src/group_api/` |
 | Task CLI Session 5 条路由 | ✅ 已实装 | `group_api/cli_sessions.rs` |
 | 前端路由总数 | ✅ 已实装 | 57 条 `page.tsx`（见 [Crate-Browser](Crate-Browser)） |
 

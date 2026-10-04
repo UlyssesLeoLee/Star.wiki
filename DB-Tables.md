@@ -4,7 +4,7 @@
 > The migrations hold 39 SQL files.
 > The checkpoint tables in the design do not exist in any migration. Keep the two sets separate.
 >
-> **中文** — 仓库有 93 张表卡、26 个 schema。这些是文档。migration 有 39 个 SQL 文件。设计中的 checkpoint 表在任何 migration 里都不存在。两套东西要分清。
+> **中文** — 仓库有 93 张表卡、26 个 schema。这些是文档。migration 有 43 个 SQL 文件。设计中的 checkpoint 表在任何 migration 里都不存在。两套东西要分清。
 
 ---
 
@@ -18,7 +18,7 @@ flowchart TB
         T3["96 张 IPA 数据设计表<br/>docs/data-design/ipa-detail/tables/"]
     end
     subgraph MIG["迁移层 — 存在"]
-        M1["39 个 .sql<br/>db/migrations/"]
+        M1["43 个 .sql<br/>db/migrations/"]
         M2["RLS 策略<br/>2026-09-10-rls-*"]
         M3["tenant pools"]
         M4["worktree canvas 表"]

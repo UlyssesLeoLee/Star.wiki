@@ -2,11 +2,11 @@
 
 > **EN** — Star is a Rust workspace and a Next.js frontend for AI-first project management.
 > The workspace has 105 crates, 250,602 lines, and 3,686 test attributes.
-> The repository has 1,416 design documents. This wiki has 19 pages.
+> The repository has 1,416 design documents. This wiki has 20 pages.
 > Read Design-vs-Implemented first. It separates real code from design intent.
-> All 40+ Mermaid diagrams zoom and pan in the browser.
+> All 35 Mermaid diagrams zoom and pan in the browser.
 >
-> **中文** — Star 是为「AI 即工作流节点」时代重做的项目管理平台。仓库本体是 Rust Cargo workspace + Next.js 前端：**105 个 crate 目录**（97 个 workspace member、736 个 `.rs` 文件、250,602 行、3,686 个测试属性），`docs/` 下 **1,416 篇设计文档**。本 wiki 共 20 页、32 张图。请先读 [Design-vs-Implemented](Design-vs-Implemented)：它说明哪些能力在代码里，哪些只在文档里。mermaid 图均可缩放拖拽。
+> **中文** — Star 是为「AI 即工作流节点」时代重做的项目管理平台。仓库本体是 Rust Cargo workspace + Next.js 前端：**105 个 crate 目录**（97 个 workspace member、741 个 `.rs` 文件、250,602 行、3,686 个测试属性），`docs/` 下 **1,416 篇设计文档**。本 wiki 共 20 页、35 张 mermaid 图、14 张实拍截图。请先读 [Design-vs-Implemented](Design-vs-Implemented)：它说明哪些能力在代码里，哪些只在文档里。mermaid 图均可缩放拖拽。
 
 ---
 
@@ -81,7 +81,7 @@ flowchart TB
 
 ## 5. 图解索引
 
-全站 **40+ 张 mermaid 图**，20 页每页至少 1 张。GitHub 的 mermaid 块**可交互**：滚轮缩放、拖拽平移，状态图与甘特图可点节点。
+全站 **35 张 mermaid 图**，20 页每页至少 1 张。GitHub 的 mermaid 块**可交互**：滚轮缩放、拖拽平移，状态图与甘特图可点节点。另有 **14 张实拍截图**（`images/`）嵌入 [Engineering-Run-and-Worktree](Engineering-Run-and-Worktree) §7。
 
 | 图解 | 位置 | 看什么 |
 |---|---|---|
@@ -91,7 +91,7 @@ flowchart TB
 | **Schedule 物化管线** | **[Automation-Schedule](Automation-Schedule) §2** | **cron + IANA + DST → 有界 UTC 槽批次** |
 | **Schedule 实装边界** | **[Automation-Schedule](Automation-Schedule) §5** | **已实装 / 已写未接线 / 仅设计三段** |
 | **四层导航硬编码关闭** | **[Engineering-Run-and-Worktree](Engineering-Run-and-Worktree) §6.7** | **UI 存在但代码显式禁用的 5 项** |
-| **Hooks 深链复核流程** | **[Engineering-Run-and-Worktree](Engineering-Run-and-Worktree) §6.6** | **深链 hint 必须经 API 复核才生效** |
+| **Hooks 深链复核流程** | **[Engineering-Run-and-Worktree](Engineering-Run-and-Worktree) §6** | **深链 hint 必须经 API 复核才生效** |
 | L0 状态流转 | [Orchestration-LangGraph](Orchestration-LangGraph) §1 | 七节点路由 |
 | HITL 时序 | [Orchestration-LangGraph](Orchestration-LangGraph) §6 | 人工决策打断与恢复 |
 | 迟滞区状态机 | [Agent-Runtime-ECS](Agent-Runtime-ECS) §2 | 双模式切换 |

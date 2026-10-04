@@ -29,7 +29,7 @@ Project Worktree Index 可以**汇总**该 Project 跨 Branch / Run / Worktree �
 | `/projects/{project_id}/branches/{branch_id}/runs/{engineering_run_id}/worktrees/{worktree_id}?tab={app_id}` | canonical Run shell 深链。每次解析并授权 Project/Branch/Run，确认 Worktree 当前 binding 后设置 focus；`tab` 只选择同级 Run App，不授予 capability | ✅ 页面路由已实装：`frontend/src/app/(app)/projects/[project_id]/branches/[branch_id]/runs/[engineering_run_id]/worktrees/[worktree_id]/page.tsx` |
 | `/worktree?project_id={project_id}` | 兼容 Project Worktree Index 路由。`project_id` 只是目标引用，服务端仍须校验 Project membership | ✅ 实装：`app/worktree/AuthorizedProjectSelector.tsx` |
 
-后端对应的 Group API 共 15 个模块，位于 `crates/star-api-rest/src/group_api/`：`engineering_runs.rs`、`cli_sessions.rs`、`task_runs.rs`、`canvas.rs`、`work_items.rs`、`worktrees.rs`、`worktree_lifecycle.rs`、`group_apps.rs`、`execution_profiles.rs` 等。
+后端对应的 Group API 共 16 个模块，位于 `crates/star-api-rest/src/group_api/`：`engineering_runs.rs`、`cli_sessions.rs`、`task_runs.rs`、`canvas.rs`、`work_items.rs`、`worktrees.rs`、`worktree_lifecycle.rs`、`group_apps.rs`、`execution_profiles.rs`、`schedule_rules.rs`、`hook_policies.rs` 等。
 
 选择 Run 内 Worktree 后才显示右侧 tabs；Worktree 本身只作为 focus / checkout target。
 
